@@ -1,19 +1,12 @@
 {inputs, ...}: {
-  den.aspects.mort.nixos = {
-    imports = [
-      "${inputs.nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"
-      inputs.nixos-hardware.nixosModules.raspberry-pi-3
+  den.aspects.mort.nixos = {pkgs, ...}: {
+    imports = with inputs.nixos-raspberrypi.nixosModules; [
+      raspberry-pi-3.base
+      sd-image
     ];
 
-    boot = {
-      loader = {
-        grub.enable = false;
-        generic-extlinux-compatible.enable = true;
-      };
-      kernelParams = ["console=ttyS1,115200n8"];
-      zfs.forceImportRoot = false;
-    };
+    boot.zfs.forceImportRoot = false;
 
-    environment.systemPackages = [inputs.nixpkgs.legacyPackages.aarch64-linux.libraspberrypi];
+    environment.systemPackages = [pkgs.libraspberrypi];
   };
 }
