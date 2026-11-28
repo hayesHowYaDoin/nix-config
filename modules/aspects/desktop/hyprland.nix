@@ -1,5 +1,5 @@
 {
-  hayes.hyprland.nixos = {pkgs, ...}: {
+  hayes.hyprland.provides.to-hosts.nixos = {pkgs, ...}: {
     programs.hyprland.enable = true;
 
     xdg.portal = {

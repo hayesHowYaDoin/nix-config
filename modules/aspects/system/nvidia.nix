@@ -1,5 +1,5 @@
 {
-  hayes.nvidia.nixos = {
+  hayes.nvidia.nixos = {pkgs, ...}: {
     services.xserver.videoDrivers = ["nvidia"];
     hardware = {
       graphics.enable = true;
@@ -15,5 +15,7 @@
 
       nvidia-container-toolkit.enable = true;
     };
+
+    environment.systemPackages = [pkgs.nvtopPackages.full];
   };
 }

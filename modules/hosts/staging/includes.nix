@@ -13,7 +13,7 @@
     (byparr {})
     budgetviz
     audio
-    hyprland
+    hyprland-desktop
     (sddm {autoLoginUser = "jordan";})
   ];
 }

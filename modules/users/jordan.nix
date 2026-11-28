@@ -8,19 +8,18 @@
       den.batteries.define-user
       den.batteries.primary-user
       hayes.git
-      (hayes.ghostty {
-        opacity = 0.8;
-        windowDecoration = false;
-      })
-      hayes.hyprland-desktop
     ];
 
-    nixos = {pkgs, ...}: {
+    provides.to-hosts.nixos = {pkgs, ...}: {
       users.users.jordan = {
         description = "jordan";
         extraGroups = ["dialout"];
         shell = pkgs.zsh;
+        openssh.authorizedKeys.keys = [
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICx+FQoYu6ykzRxgh8h4etpw33a+D5vWXKOgHruaDUBA jordan@nixos"
+        ];
       };
+      programs.zsh.enable = true;
     };
 
     homeManager = {pkgs, ...}: {
@@ -45,7 +44,6 @@
         impala
         lazygit
         nitch
-        nvtopPackages.full
         oh-my-posh
         presenterm
         ripgrep
