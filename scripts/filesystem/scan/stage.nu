@@ -27,10 +27,10 @@ def unlink-staging [staging: path, rel: path] {
 }
 
 def main [
-  --downloads: path = /var/lib/qbittorrent/downloads
-  --staging: path = /var/lib/qbittorrent/staging
-  --quarantine: path = /var/lib/qbittorrent/quarantine
-  --state-file: path = /var/lib/qbittorrent/state.txt
+  --downloads: path = /var/lib/media-pipeline/downloads
+  --staging: path = /var/lib/media-pipeline/staging
+  --quarantine: path = /var/lib/media-pipeline/quarantine
+  --state-file: path = /var/lib/media-pipeline/state.txt
   --scan-script: path = scan.nu   # absolute path or name-on-PATH
   --vt-api-key-file: path         # forwarded to scan-script
   --ntfy-url-file: string = ""    # file containing the ntfy topic URL; empty to disable
@@ -90,6 +90,9 @@ def main [
           let dst = ($staging | path join $rel)
           mkdir ($dst | path dirname)
           ln -f $it.name $dst
+          # Make readable by media group (sonarr/radarr) now that scan passed
+          ^chgrp media $dst
+          ^chmod g+r $dst
           print $"pass: ($rel)"
           notify publish $ntfy_url $rel --title "blackbart staged" --priority "low" --tags "inbox_tray"
           $it
@@ -114,6 +117,9 @@ def main [
           let dst = ($staging | path join $rel)
           mkdir ($dst | path dirname)
           ln -f $it.name $dst
+          # Make readable by media group (sonarr/radarr) now that scan passed
+          ^chgrp media $dst
+          ^chmod g+r $dst
           let out = ($r.stdout | str trim)
           print $"warn: ($rel): ($out)"
           notify publish $ntfy_url $"($rel)\n($out)" --title "blackbart staged (warning)" --tags "warning"

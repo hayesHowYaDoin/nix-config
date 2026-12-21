@@ -1,9 +1,9 @@
 {hayes, ...}: {
   hayes.torrent-scan = {
-    downloads ? "/var/lib/qbittorrent/downloads",
-    staging ? "/var/lib/qbittorrent/staging",
-    quarantine ? "/var/lib/qbittorrent/quarantine",
-    stateFile ? "/var/lib/qbittorrent/state.txt",
+    downloads ? "/var/lib/media-pipeline/downloads",
+    staging ? "/var/lib/media-pipeline/staging",
+    quarantine ? "/var/lib/media-pipeline/quarantine",
+    stateFile ? "/var/lib/media-pipeline/state.txt",
     interval ? "15min",
     quarantineRetentionDays ? 30,
     runnerLog ? "/var/lib/torrent-scan/runner.log",
@@ -17,8 +17,23 @@
     }: {
       nu.enabledPackages = ["filesystem"];
 
+      users.groups.media = {};
+
       sops.secrets.virus_total_api_key = {};
       sops.secrets.ntfy_torrent_scan_url = {};
+
+      # Media pipeline directory structure:
+      #   incomplete/  - qbittorrent only (0700), in-progress downloads
+      #   downloads/   - qbittorrent only (0700), untrusted content
+      #   staging/     - media group readable (0750), scanned content
+      #   quarantine/  - root only (0700), malicious content
+      systemd.tmpfiles.rules = [
+        "d /var/lib/media-pipeline 0755 root root -"
+        "d /var/lib/media-pipeline/incomplete 0700 qbittorrent qbittorrent -"
+        "d ${downloads} 0700 qbittorrent qbittorrent -"
+        "d ${staging} 0750 root media -"
+        "d ${quarantine} 0700 root root -"
+      ];
 
       systemd.services.torrent-scan = {
         description = "Scan new torrent downloads and promote to staging";

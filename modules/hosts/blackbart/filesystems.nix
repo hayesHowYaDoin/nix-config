@@ -37,15 +37,18 @@
       ];
     };
 
-    # Self-bind-mount /var/lib/qbittorrent so we can apply
-    # noexec,nosuid,nodev without carving out a separate partition.
+    # Bind-mount the media pipeline directory with noexec,nosuid,nodev.
     # Even if a malicious binary slips past scanning, it cannot be
-    # executed from anything under this path. One bind mount (not three)
-    # because link(2) refuses to hardlink across mount boundaries even
-    # when both sides are bind mounts of the same underlying filesystem;
-    # stage.nu needs to hardlink downloads/ -> staging/.
-    fileSystems."/var/lib/qbittorrent" = {
-      device = "/var/lib/qbittorrent";
+    # executed from anything under this path. Single bind mount so
+    # hardlinks work between downloads/ and staging/ (same filesystem).
+    #
+    # Directory structure:
+    #   /var/lib/media-pipeline/
+    #   ├── downloads/   (qbittorrent, private)
+    #   ├── staging/     (torrent-scan:media, readable by sonarr/radarr)
+    #   └── quarantine/  (root:root, isolated)
+    fileSystems."/var/lib/media-pipeline" = {
+      device = "/var/lib/media-pipeline";
       fsType = "none";
       options = ["bind" "noexec" "nosuid" "nodev"];
       noCheck = true;
