@@ -17,6 +17,8 @@
         shell = pkgs.zsh;
         openssh.authorizedKeys.keys = [
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICx+FQoYu6ykzRxgh8h4etpw33a+D5vWXKOgHruaDUBA jordan@nixos"
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHG9VXoDrySZsHv+euMP+AG9NtR2zpOKWyXBUWlvhzfE jordanhayes98@gmail.com" # Shevek
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDa7wiJaf4rCpN+MOTI0dBHYZiMWqXWd6v4m9WzhHsZP jordanhayes98@gmail.com" # Bijaz
         ];
       };
       programs.zsh.enable = true;

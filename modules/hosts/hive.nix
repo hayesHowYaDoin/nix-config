@@ -20,5 +20,12 @@
       deployment.targetHost = "blackbart";
       deployment.targetUser = "jordan";
     };
+
+    bijaz = {
+      imports = self.nixosConfigurations.bijaz._module.args.modules or [];
+      deployment.targetHost = "bijaz";
+      deployment.targetUser = "jordan";
+      deployment.allowLocalDeployment = true;
+    };
   };
 }
