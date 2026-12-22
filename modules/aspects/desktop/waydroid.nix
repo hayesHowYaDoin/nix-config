@@ -42,21 +42,50 @@
         (pkgs.writeShellScriptBin "waydroid-full" ''exec ${waydroid-full}'')
       ];
 
-      # Initialize waydroid and install APKs on activation
-      system.activationScripts.waydroid-setup = ''
-        # Initialize waydroid if not already done
+      # Initialize waydroid on activation (doesn't need session)
+      system.activationScripts.waydroid-init = ''
         if [ ! -d /var/lib/waydroid/images ]; then
           echo "Initializing Waydroid..."
           ${pkgs.waydroid}/bin/waydroid init -s GAPPS || true
         fi
-
-        # Install APKs if waydroid is initialized
-        if [ -d /var/lib/waydroid/images ]; then
-          echo "Installing Waydroid apps..."
-          ${pkgs.waydroid}/bin/waydroid app install ${smarttube-apk} 2>/dev/null || true
-          ${pkgs.waydroid}/bin/waydroid app install ${wholphin-apk} 2>/dev/null || true
-        fi
       '';
+
+      # Systemd service to install APKs (runs once after waydroid-container is ready)
+      systemd.services.waydroid-app-install = {
+        description = "Install Waydroid APKs";
+        after = ["waydroid-container.service"];
+        requires = ["waydroid-container.service"];
+        wantedBy = ["multi-user.target"];
+
+        # Only run if marker file doesn't exist
+        unitConfig.ConditionPathExists = "!/var/lib/waydroid/.apps-installed";
+
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+
+        script = ''
+          # Wait for container to be fully ready
+          sleep 5
+
+          # Start a session in the background
+          ${pkgs.waydroid}/bin/waydroid session start &
+          SESSION_PID=$!
+          sleep 10
+
+          # Install apps
+          ${pkgs.waydroid}/bin/waydroid app install ${smarttube-apk} || true
+          ${pkgs.waydroid}/bin/waydroid app install ${wholphin-apk} || true
+
+          # Stop the session
+          ${pkgs.waydroid}/bin/waydroid session stop || true
+          kill $SESSION_PID 2>/dev/null || true
+
+          # Mark as done
+          touch /var/lib/waydroid/.apps-installed
+        '';
+      };
     };
   };
 }
