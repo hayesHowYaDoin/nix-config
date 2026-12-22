@@ -12,25 +12,27 @@
         sha256 = "sha256-p/uNxBPaE+ov7vq9/VC7Edl2M45Jjsu3Vc3SaH4wSGk=";
       };
 
+      # Inner script that runs inside cage (has Wayland)
+      waydroid-inner = pkgs.writeShellScript "waydroid-inner" ''
+        APP="$1"
+        # Start session and wait for it
+        waydroid session start &
+        sleep 5
+        # Launch the app (this blocks until app closes)
+        waydroid app launch "$APP"
+        # Stop session when done
+        waydroid session stop
+      '';
+
       # Wrapper scripts to launch Waydroid apps via cage (Wayland compositor)
       waydroid-app = pkgs.writeShellScript "waydroid-app" ''
         APP="$1"
-        # Start waydroid session if not running
-        if ! waydroid status 2>/dev/null | grep -q "Session.*RUNNING"; then
-          waydroid session start &
-          sleep 3
-        fi
-        # Launch app in cage (single-window Wayland compositor)
-        ${pkgs.cage}/bin/cage -- waydroid app launch "$APP"
+        # Run everything inside cage which provides Wayland
+        ${pkgs.cage}/bin/cage -s -- ${waydroid-inner} "$APP"
       '';
 
       waydroid-full = pkgs.writeShellScript "waydroid-full" ''
-        # Start waydroid session if not running
-        if ! waydroid status 2>/dev/null | grep -q "Session.*RUNNING"; then
-          waydroid session start &
-          sleep 3
-        fi
-        ${pkgs.cage}/bin/cage -- waydroid show-full-ui
+        ${pkgs.cage}/bin/cage -s -- waydroid show-full-ui
       '';
     in {
       virtualisation.waydroid.enable = true;
@@ -38,6 +40,7 @@
       environment.systemPackages = [
         pkgs.waydroid
         pkgs.cage
+        pkgs.weston
         (pkgs.writeShellScriptBin "waydroid-app" ''exec ${waydroid-app} "$@"'')
         (pkgs.writeShellScriptBin "waydroid-full" ''exec ${waydroid-full}'')
       ];
@@ -53,8 +56,9 @@
       # Systemd service to install APKs (runs once after waydroid-container is ready)
       systemd.services.waydroid-app-install = {
         description = "Install Waydroid APKs";
-        after = ["waydroid-container.service"];
+        after = ["waydroid-container.service" "network-online.target"];
         requires = ["waydroid-container.service"];
+        wants = ["network-online.target"];
         wantedBy = ["multi-user.target"];
 
         # Only run if marker file doesn't exist
@@ -63,24 +67,36 @@
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
+          TimeoutStartSec = "5min";
         };
+
+        path = [pkgs.weston pkgs.waydroid];
 
         script = ''
           # Wait for container to be fully ready
-          sleep 5
+          sleep 10
 
-          # Start a session in the background
-          ${pkgs.waydroid}/bin/waydroid session start &
-          SESSION_PID=$!
+          # Create a temporary XDG_RUNTIME_DIR for weston
+          export XDG_RUNTIME_DIR=$(mktemp -d)
+          trap "rm -rf $XDG_RUNTIME_DIR" EXIT
+
+          # Start headless weston to provide Wayland
+          weston --backend=headless &
+          WESTON_PID=$!
+          sleep 3
+          export WAYLAND_DISPLAY=wayland-1
+
+          # Start waydroid session
+          waydroid session start &
           sleep 10
 
           # Install apps
-          ${pkgs.waydroid}/bin/waydroid app install ${smarttube-apk} || true
-          ${pkgs.waydroid}/bin/waydroid app install ${wholphin-apk} || true
+          waydroid app install ${smarttube-apk} || true
+          waydroid app install ${wholphin-apk} || true
 
-          # Stop the session
-          ${pkgs.waydroid}/bin/waydroid session stop || true
-          kill $SESSION_PID 2>/dev/null || true
+          # Cleanup
+          waydroid session stop || true
+          kill $WESTON_PID 2>/dev/null || true
 
           # Mark as done
           touch /var/lib/waydroid/.apps-installed
