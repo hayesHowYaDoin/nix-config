@@ -6,11 +6,12 @@
     tailscale
     (sddm {
       autoLoginUser = "jordan";
-      defaultSession = "kodi-fhs";
+      defaultSession = "pegasus";
     })
-    (kodi {
+    (pegasus {
       jellyfinServer = "http://sevarian:8096";
     })
+    (waydroid {})
     bluetooth
     (btrbk {})
   ];
@@ -26,7 +27,7 @@
       "h /home/jordan/.local/share/Steam/steamapps/compatdata - - - - +C"
     ];
 
-    # Allow Kodi/users to reboot/shutdown without password
+    # Allow users to reboot/shutdown without password
     security.polkit.extraConfig = ''
       polkit.addRule(function(action, subject) {
         if ((action.id == "org.freedesktop.login1.reboot" ||
