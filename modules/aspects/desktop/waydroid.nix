@@ -12,27 +12,38 @@
         sha256 = "sha256-p/uNxBPaE+ov7vq9/VC7Edl2M45Jjsu3Vc3SaH4wSGk=";
       };
 
-      # Inner script that runs inside cage (has Wayland)
-      waydroid-inner = pkgs.writeShellScript "waydroid-inner" ''
-        APP="$1"
-        # Start session and wait for it
-        waydroid session start &
-        sleep 5
-        # Launch the app (this blocks until app closes)
-        waydroid app launch "$APP"
-        # Stop session when done
-        waydroid session stop
-      '';
-
-      # Wrapper scripts to launch Waydroid apps via cage (Wayland compositor)
+      # Wrapper scripts to launch Waydroid apps via weston (nested Wayland on X11)
       waydroid-app = pkgs.writeShellScript "waydroid-app" ''
         APP="$1"
-        # Run everything inside cage which provides Wayland
-        ${pkgs.cage}/bin/cage -s -- ${waydroid-inner} "$APP"
+        # Run weston as X11 window, then launch waydroid inside it
+        ${pkgs.weston}/bin/weston --backend=x11-backend.so --fullscreen &
+        WESTON_PID=$!
+        sleep 2
+
+        # Set wayland display for the new weston instance
+        export WAYLAND_DISPLAY=wayland-1
+
+        # Start waydroid session
+        waydroid session start &
+        sleep 5
+
+        # Launch the app
+        waydroid app launch "$APP"
+
+        # Cleanup when app exits
+        waydroid session stop
+        kill $WESTON_PID 2>/dev/null
       '';
 
       waydroid-full = pkgs.writeShellScript "waydroid-full" ''
-        ${pkgs.cage}/bin/cage -s -- waydroid show-full-ui
+        ${pkgs.weston}/bin/weston --backend=x11-backend.so --fullscreen &
+        WESTON_PID=$!
+        sleep 2
+
+        export WAYLAND_DISPLAY=wayland-1
+        waydroid show-full-ui
+
+        kill $WESTON_PID 2>/dev/null
       '';
     in {
       virtualisation.waydroid.enable = true;
