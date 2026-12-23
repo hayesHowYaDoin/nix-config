@@ -6,18 +6,28 @@
     tailscale
     (sddm {
       autoLoginUser = "jordan";
-      defaultSession = "pegasus";
+      defaultSession = "steam-big-picture";
     })
-    (pegasus {
-      jellyfinServer = "http://sevarian:8096";
-    })
-    (waydroid {})
     bluetooth
     (btrbk {})
   ];
 
-  # Disable Copy-on-Write for Steam to prevent fragmentation of large game files
-  den.aspects.bijaz.nixos = {
+  den.aspects.bijaz.nixos = {pkgs, ...}: let
+    steam-bigpicture-session = (pkgs.writeTextDir "share/xsessions/steam-big-picture.desktop" ''
+[Desktop Entry]
+Name=Steam Big Picture
+Comment=Steam in Big Picture Mode
+Exec=${pkgs.steam}/bin/steam -bigpicture
+Type=Application
+DesktopNames=Steam
+    '').overrideAttrs (_: {
+      passthru.providedSessions = ["steam-big-picture"];
+    });
+  in {
+    services.xserver.enable = true;
+    services.displayManager.sessionPackages = [steam-bigpicture-session];
+
+    # Disable Copy-on-Write for Steam to prevent fragmentation of large game files
     systemd.tmpfiles.rules = [
       # Create Steam directories with CoW disabled (+C attribute)
       "d /home/jordan/.local/share/Steam 0755 jordan users -"

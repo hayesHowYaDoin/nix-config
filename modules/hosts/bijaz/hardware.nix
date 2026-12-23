@@ -8,7 +8,8 @@
 
     hardware.nvidia = {
       open = lib.mkForce false;
-      package = lib.mkForce config.boot.kernelPackages.nvidiaPackages.legacy_470;
+      # GTX 960 is Maxwell: 580 is the last branch that supports it (590+ dropped it)
+      package = lib.mkForce config.boot.kernelPackages.nvidiaPackages.legacy_580;
       nvidiaSettings = lib.mkForce false; # Disable GUI (needs gtk2)
     };
 
