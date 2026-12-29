@@ -1,4 +1,10 @@
-{inputs, ...}: {
+{
+  inputs,
+  self,
+  ...
+}: let
+  inherit (self.lib.disko) esp subvol;
+in {
   den.aspects.bijaz.nixos = {
     imports = [inputs.disko.nixosModules.disko];
 
@@ -10,34 +16,16 @@
         content = {
           type = "gpt";
           partitions = {
-            ESP = {
-              size = "512M";
-              type = "EF00";
-              content = {
-                type = "filesystem";
-                format = "vfat";
-                mountpoint = "/boot";
-                mountOptions = ["fmask=0077" "dmask=0077"];
-              };
-            };
+            ESP = esp {size = "512M";};
             root = {
               size = "100%";
               content = {
                 type = "btrfs";
                 extraArgs = ["-f"]; # force overwrite
                 subvolumes = {
-                  "@" = {
-                    mountpoint = "/";
-                    mountOptions = ["compress=zstd" "noatime"];
-                  };
-                  "@home" = {
-                    mountpoint = "/home";
-                    mountOptions = ["compress=zstd" "noatime"];
-                  };
-                  "@nix" = {
-                    mountpoint = "/nix";
-                    mountOptions = ["compress=zstd" "noatime"];
-                  };
+                  "@" = subvol "/";
+                  "@home" = subvol "/home";
+                  "@nix" = subvol "/nix";
                   "@swap" = {
                     mountpoint = "/.swap";
                     swap.swapfile.size = "8G";

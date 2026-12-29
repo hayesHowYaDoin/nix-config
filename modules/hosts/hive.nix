@@ -27,5 +27,12 @@
       deployment.targetUser = "jordan";
       deployment.allowLocalDeployment = true;
     };
+
+    shevek = {
+      imports = self.nixosConfigurations.shevek._module.args.modules or [];
+      deployment.targetHost = "shevek";
+      deployment.targetUser = "jordan";
+      deployment.allowLocalDeployment = true;
+    };
   };
 }
