@@ -68,13 +68,6 @@
               gaps_in = 5;
               gaps_out = 20;
               border_size = 2;
-              col = {
-                active_border = {
-                  colors = ["rgba(89b4faee)" "rgba(cba6f7ee)"];
-                  angle = 45;
-                };
-                inactive_border = "rgba(1e1e2eaa)";
-              };
               layout = "dwindle";
               resize_on_border = true;
               allow_tearing = false;
@@ -95,7 +88,6 @@
                 enabled = true;
                 range = 8;
                 render_power = 2;
-                color = "rgba(00000055)";
               };
             };
 
