@@ -9,6 +9,7 @@ Singleton {
     readonly property var palette: JSON.parse(file.text())
 
     readonly property color background: "#" + palette.base00
+    readonly property color surface: "#" + palette.base01
     readonly property color text: "#" + palette.base05
     readonly property color muted: "#" + palette.base04
     readonly property color accent: "#" + palette.base0D
