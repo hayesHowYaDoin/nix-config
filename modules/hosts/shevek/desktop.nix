@@ -1,8 +1,4 @@
-{
-  root,
-  hayes,
-  ...
-}: {
+{hayes, ...}: {
   den.aspects.shevek = {
     includes = with hayes; [
       audio
@@ -10,24 +6,34 @@
     ];
 
     # Home-manager config only reaches a user through that user's own includes
-    provides.jordan.includes = with hayes; [
-      hyprland
-      (hyprland-session {})
-      (ghostty {})
-      (fuzzel {})
-      hyprlock
-      (hypridle {})
-      wayland-utils
-      (stylix {wallpaper = root + "/assets/wallpapers/whims_of_the_wind.webp";})
-      quickshell
-    ];
+    provides.jordan = {
+      includes = with hayes; [
+        blasphemy
+        (hyprland-monitors {
+          monitors = [
+            # Built-in panel
+            {
+              output = "eDP-1";
+              mode = "1920x1080@60.02";
+              position = "0x0";
+              scale = 1;
+            }
+            # Anything plugged in
+            {
+              output = "";
+              mode = "preferred";
+              position = "auto";
+              scale = 1;
+            }
+          ];
+        })
+      ];
 
-    nixos = {
-      # Lets hyprlock check the user's password
-      security.pam.services.hyprlock = {};
-
-      # Reports battery state to the bar
-      services.upower.enable = true;
+      homeManager = {pkgs, ...}: {
+        home.packages = with pkgs; [
+          brave
+        ];
+      };
     };
   };
 }
