@@ -1,4 +1,8 @@
-{hayes, ...}: {
+{
+  root,
+  hayes,
+  ...
+}: {
   den.aspects.shevek = {
     includes = with hayes; [
       audio
@@ -14,14 +18,16 @@
       hyprlock
       (hypridle {})
       wayland-utils
+      (stylix {wallpaper = root + "/assets/wallpapers/whims_of_the_wind.webp";})
+      quickshell
     ];
 
-    nixos = {pkgs, ...}: {
-      # Named by the fuzzel and hyprlock aspects
-      fonts.packages = [pkgs.nerd-fonts.jetbrains-mono];
-
+    nixos = {
       # Lets hyprlock check the user's password
       security.pam.services.hyprlock = {};
+
+      # Reports battery state to the bar
+      services.upower.enable = true;
     };
   };
 }
