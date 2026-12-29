@@ -23,7 +23,11 @@ PanelWindow {
     }
 
     Clock {
-        anchors.centerIn: parent
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            top: parent.top
+            bottom: parent.bottom
+        }
     }
 
     Row {

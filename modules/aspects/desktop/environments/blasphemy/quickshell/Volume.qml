@@ -2,13 +2,22 @@ import Quickshell.Services.Pipewire
 import QtQuick
 
 // Click to mute, scroll to change the volume
-MouseArea {
+BarButton {
+    QtObject {
+        id: icons
+
+        readonly property string muted: "\u{f0581}"
+        readonly property string normal: "\u{f057e}"
+    }
+
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var audio: sink?.audio ?? null
+    readonly property bool muted: audio?.muted ?? false
+    readonly property string icon: muted ? icons.muted : icons.normal
 
     visible: sink?.ready ?? false
-    implicitWidth: label.implicitWidth + 20
-    cursorShape: Qt.PointingHandCursor
+    text: icon + " " + Math.round((audio?.volume ?? 0) * 100) + "%"
+    textColor: muted ? Theme.muted : Theme.text
 
     onClicked: audio.muted = !audio.muted
     onWheel: wheel => {
@@ -20,18 +29,5 @@ MouseArea {
     // PipeWire only reports volume for objects that are tracked
     PwObjectTracker {
         objects: [Pipewire.defaultAudioSink]
-    }
-
-    Text {
-        id: label
-
-        readonly property bool muted: parent.audio?.muted ?? false
-        readonly property string icon: muted ? "\u{f0581}" : "\u{f057e}"
-
-        anchors.centerIn: parent
-        text: icon + " " + Math.round((parent.audio?.volume ?? 0) * 100) + "%"
-        color: muted ? Theme.muted : Theme.text
-        font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSize
     }
 }
