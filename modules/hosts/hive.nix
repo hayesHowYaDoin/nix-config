@@ -9,12 +9,6 @@
       specialArgs = {inherit self inputs;};
     };
 
-    staging = {
-      imports = self.nixosConfigurations.staging._module.args.modules or [];
-      deployment.targetHost = "192.168.122.143";
-      deployment.targetUser = "jordan";
-    };
-
     blackbart = {
       imports = self.nixosConfigurations.blackbart._module.args.modules or [];
       deployment.targetHost = "blackbart";
