@@ -50,18 +50,31 @@ IslandView {
             }
         }
 
-        ControlTile {
-            width: parent.width
-            icon: Notifications.doNotDisturb ? "\u{f009b}" : "\u{f009a}"
-            title: "Notifications"
-            active: !Notifications.doNotDisturb
-            status: {
-                const count = Notifications.history.length;
-                const waiting = count === 0 ? "Nothing new" : count + " waiting";
-                return Notifications.doNotDisturb ? "Do Not Disturb · " + waiting : waiting;
+        Row {
+            spacing: 8
+
+            ControlTile {
+                icon: Notifications.doNotDisturb ? "\u{f009b}" : "\u{f009a}"
+                title: "Notifications"
+                active: !Notifications.doNotDisturb
+                status: {
+                    if (Notifications.doNotDisturb) return "Do Not Disturb";
+                    const count = Notifications.history.length;
+                    return count === 0 ? "Nothing new" : count + " waiting";
+                }
+                onToggled: Notifications.doNotDisturb = !Notifications.doNotDisturb
+                onClicked: root.notificationsClicked()
             }
-            onToggled: Notifications.doNotDisturb = !Notifications.doNotDisturb
-            onClicked: root.notificationsClicked()
+
+            ControlTile {
+                icon: "\u{f0594}"
+                title: "Night light"
+                active: NightLight.enabled
+                status: NightLight.enabled ? "On" : "Off"
+                // No settings to open, so all of it is the switch
+                onToggled: NightLight.toggle()
+                onClicked: NightLight.toggle()
+            }
         }
 
         PowerProfilePicker {
