@@ -3,6 +3,7 @@
 
   den.aspects.shevek.includes = with hayes; [
     i18n
+    (nix-gc {})
     tailscale
     (openssh {})
   ];

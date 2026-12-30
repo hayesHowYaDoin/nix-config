@@ -3,5 +3,6 @@
 
   den.aspects.bijaz.includes = with hayes; [
     i18n
+    (nix-gc {})
   ];
 }
