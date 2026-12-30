@@ -9,6 +9,7 @@
     hyprland-layout
     (hyprland-keybinds {
       launcher = "quickshell --config blasphemy ipc call island toggleLauncher";
+      fileManager = "ghostty -e yazi";
       logout = "quickshell --config blasphemy ipc call island togglePower";
     })
 
@@ -26,7 +27,7 @@
 
     (ghostty {
       opacity = 0.8;
-      shader = root + "/assets/shaders/cursor.gsl";
+      shader = root + "/assets/shaders/cursor_tail.glsl";
     })
     hyprlock
     (hypridle {})
