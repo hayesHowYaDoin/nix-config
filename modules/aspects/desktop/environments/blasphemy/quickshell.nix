@@ -18,10 +18,11 @@
         hl.bind("SUPER + C", hl.dsp.exec_cmd("quickshell --config blasphemy ipc call island toggleClipboard"))
       '';
 
-      # Restart on palette change
+      # Restart when the island, colours or fonts change
       systemd.user.services.quickshell.Unit.X-Restart-Triggers = [
         "${./quickshell}"
         "${config.xdg.configFile."stylix/palette.json".source}"
+        "${config.xdg.configFile."fontconfig/conf.d/52-hm-default-fonts.conf".source}"
       ];
     };
   };

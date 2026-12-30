@@ -11,7 +11,7 @@ MouseArea {
     property string status
     property bool active: false
 
-    implicitWidth: 172
+    implicitWidth: 184
     implicitHeight: 60
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
