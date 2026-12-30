@@ -1,7 +1,6 @@
 {hayes, ...}: {
   den.aspects.shevek = {
     includes = with hayes; [
-      audio
       (sddm {})
     ];
 
@@ -31,7 +30,9 @@
 
       homeManager = {pkgs, ...}: {
         home.packages = with pkgs; [
+          anki
           brave
+          obsidian
         ];
       };
     };

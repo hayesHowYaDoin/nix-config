@@ -13,21 +13,35 @@ PanelWindow {
     readonly property bool focused: Hyprland.focusedMonitor?.name === modelData.name
 
     property bool pinned: false
-    property bool calendarOpen: false
+    // The view that was opened by a click, or null for the resting behavior
+    property var opened: null
 
     readonly property var view: {
-        if (calendarOpen) return calendar;
+        if (opened) return opened;
+        if (Notifications.current && focused) return notification;
         if (hover.hovered || pinned) return overview;
         if (LevelMonitor.active && focused) return level;
         return clock;
     }
 
-    function closeCalendar() {
-        if (!calendarOpen) return;
-        calendarOpen = false;
+    function close() {
+        if (opened === calendar) stars.burst();
+        opened = null;
         pinned = false;
-        stars.burst();
     }
+
+    function back() {
+        if ([wifi, bluetooth, notificationList].includes(opened)) opened = controls;
+        else close();
+    }
+
+    function toggleControls() {
+        if (opened) close();
+        else opened = controls;
+    }
+
+    // Takes the keyboard back from a password field that has gone away
+    onOpenedChanged: pill.forceActiveFocus()
 
     screen: modelData
     anchors.top: true
@@ -40,13 +54,22 @@ PanelWindow {
     exclusiveZone: topMargin + clock.implicitHeight
     mask: Region { item: pill }
 
-    // Levels should show over fullscreen windows too
-    WlrLayershell.layer: view === level ? WlrLayer.Overlay : WlrLayer.Top
+    // Levels and urgent notifications should show over fullscreen windows too
+    WlrLayershell.layer: view === level || (view === notification && notification.urgent) ? WlrLayer.Overlay : WlrLayer.Top
+    // Needed for typing passwords, and for Escape to work
+    WlrLayershell.keyboardFocus: opened ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+    Binding {
+        when: root.focused
+        target: Notifications
+        property: "paused"
+        value: root.view === notification && hover.hovered
+    }
 
     HyprlandFocusGrab {
-        active: root.calendarOpen
+        active: root.opened !== null
         windows: [root]
-        onCleared: root.closeCalendar()
+        onCleared: root.close()
     }
 
     RectangularShadow {
@@ -76,6 +99,9 @@ PanelWindow {
             NumberAnimation { duration: 350; easing.type: Easing.OutQuint }
         }
 
+        focus: true
+        Keys.onEscapePressed: root.back()
+
         HoverHandler {
             id: hover
         }
@@ -95,7 +121,8 @@ PanelWindow {
         OverviewView {
             id: overview
             current: root.view === this
-            onClockClicked: root.calendarOpen = true
+            onClockClicked: root.opened = calendar
+            onControlsClicked: root.opened = controls
         }
 
         LevelView {
@@ -105,6 +132,37 @@ PanelWindow {
 
         CalendarView {
             id: calendar
+            current: root.view === this
+        }
+
+        ControlCenterView {
+            id: controls
+            current: root.view === this
+            onWifiClicked: root.opened = wifi
+            onBluetoothClicked: root.opened = bluetooth
+            onNotificationsClicked: root.opened = notificationList
+        }
+
+        WifiView {
+            id: wifi
+            current: root.view === this
+            onBack: root.back()
+        }
+
+        BluetoothView {
+            id: bluetooth
+            current: root.view === this
+            onBack: root.back()
+        }
+
+        NotificationListView {
+            id: notificationList
+            current: root.view === this
+            onBack: root.back()
+        }
+
+        NotificationView {
+            id: notification
             current: root.view === this
         }
     }

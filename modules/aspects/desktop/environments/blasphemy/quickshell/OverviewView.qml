@@ -4,6 +4,7 @@ IslandView {
     id: root
 
     signal clockClicked
+    signal controlsClicked
 
     // Both sides get the width of the wider one, which keeps the clock centered
     readonly property real sideWidth: Math.max(workspaces.implicitWidth, status.implicitWidth)
@@ -60,6 +61,16 @@ IslandView {
             verticalCenter: parent.verticalCenter
         }
 
+        BarButton {
+            text: Wifi.icon
+            textColor: Wifi.network ? Theme.text : Theme.muted
+            onClicked: root.controlsClicked()
+        }
+        BarButton {
+            text: BluetoothRadio.icon
+            textColor: BluetoothRadio.enabled ? Theme.text : Theme.muted
+            onClicked: root.controlsClicked()
+        }
         Volume {}
         Battery {}
     }
