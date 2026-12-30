@@ -22,15 +22,13 @@
       sops.secrets.virus_total_api_key = {};
       sops.secrets.ntfy_torrent_scan_url = {};
 
-      # Media pipeline directory structure:
+      # Media pipeline directory structure (qbittorrent.nix makes the first two):
       #   incomplete/  - qbittorrent only (0700), in-progress downloads
       #   downloads/   - qbittorrent only (0700), untrusted content
       #   staging/     - media group readable (0750), scanned content
       #   quarantine/  - root only (0700), malicious content
       systemd.tmpfiles.rules = [
         "d /var/lib/media-pipeline 0755 root root -"
-        "d /var/lib/media-pipeline/incomplete 0700 qbittorrent qbittorrent -"
-        "d ${downloads} 0700 qbittorrent qbittorrent -"
         "d ${staging} 0750 root media -"
         "d ${quarantine} 0700 root root -"
       ];

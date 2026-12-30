@@ -67,6 +67,13 @@
         };
       };
 
+      # Only sets the owner of the folders, never of what's inside. Scanned files
+      # are hardlinked into staging, so changing their group here would lock
+      # Sonarr and Radarr out of them.
+      systemd.tmpfiles.rules =
+        ["d ${downloadsDir} 0700 ${user} ${user} -"]
+        ++ lib.optional (incompleteDir != null) "d ${incompleteDir} 0700 ${user} ${user} -";
+
       system.activationScripts."qbittorrent-${user}-config" = {
         text = ''
           mkdir -p ${dataDir}/qBittorrent/config
@@ -88,9 +95,7 @@
             BitTorrent\Session\TempPath=${incompleteDir}
           ''}EOF
           fi
-          mkdir -p ${downloadsDir}
-          ${lib.optionalString (incompleteDir != null) "mkdir -p ${incompleteDir}"}
-          chown -R ${user}:${user} ${dataDir} ${downloadsDir} ${lib.optionalString (incompleteDir != null) incompleteDir}
+          chown -R ${user}:${user} ${dataDir}
           chmod 600 ${dataDir}/qBittorrent/config/qBittorrent.conf
         '';
         deps = [];
