@@ -5,7 +5,12 @@
       power-profiles-daemon.enable = true; # Switches power modes
     };
 
-    homeManager = {config, ...}: {
+    homeManager = {
+      config,
+      pkgs,
+      ...
+    }: {
+      home.packages = [pkgs.hyprsunset]; # Run by the night light
       programs.quickshell = {
         enable = true;
         configs.blasphemy = ./quickshell;
