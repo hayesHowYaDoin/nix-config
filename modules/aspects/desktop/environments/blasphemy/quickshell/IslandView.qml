@@ -4,6 +4,8 @@ import QtQuick
 // view is current, and the others fade out.
 Item {
     property bool current: false
+    // Takes the keyboard when the view opens, if it needs typing
+    property Item focusItem: null
 
     anchors.horizontalCenter: parent?.horizontalCenter
     width: implicitWidth

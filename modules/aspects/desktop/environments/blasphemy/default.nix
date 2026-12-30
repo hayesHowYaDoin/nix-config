@@ -8,6 +8,7 @@
     hyprland-mouse
     hyprland-layout
     (hyprland-keybinds {
+      launcher = "quickshell --config blasphemy ipc call island toggleLauncher";
       logout = "quickshell --config blasphemy ipc call island togglePower";
     })
 
@@ -27,7 +28,6 @@
       opacity = 0.8;
       shader = root + "/assets/shaders/cursor.gsl";
     })
-    (fuzzel {})
     hyprlock
     (hypridle {})
   ];

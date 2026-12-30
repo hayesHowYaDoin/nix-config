@@ -61,12 +61,16 @@ PanelWindow {
         toggle(controls);
     }
 
+    function toggleLauncher() {
+        toggle(launcher);
+    }
+
     function togglePower() {
         toggle(power);
     }
 
-    // Takes the keyboard back from a password field that has gone away
-    onOpenedChanged: pill.forceActiveFocus()
+    // Also takes the keyboard back from a text field that has gone away
+    onOpenedChanged: (opened?.focusItem ?? pill).forceActiveFocus()
 
     screen: modelData
     anchors.top: true
@@ -211,6 +215,12 @@ PanelWindow {
 
         PowerView {
             id: power
+            current: root.view === this
+            onChosen: root.close()
+        }
+
+        LauncherView {
+            id: launcher
             current: root.view === this
             onChosen: root.close()
         }
