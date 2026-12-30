@@ -23,13 +23,19 @@ Item {
     property real colorStrength: 0.6
 
     // Particles redraw every frame, so only run while they're needed
-    property bool running: false
+    readonly property bool running: lifetime.running
 
     // Stopping early leaves particles frozen in place, so hide them
     visible: running
 
     function burst() {
+        lifetime.restart();
         emitter.burst(count);
+    }
+
+    Timer {
+        id: lifetime
+        interval: root.duration * 1.4
     }
 
     ParticleSystem {

@@ -2,11 +2,11 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-WipePopup {
+IslandView {
     id: root
 
-    panelWidth: 300
-    panelHeight: 300
+    implicitWidth: 300
+    implicitHeight: 300
 
     function showMonth(year, month) {
         const first = new Date(year, month, 1)
@@ -14,9 +14,9 @@ WipePopup {
         grid.month = first.getMonth()
     }
 
-    onVisibleChanged: {
+    onCurrentChanged: {
         const now = new Date();
-        if (visible) showMonth(now.getFullYear(), now.getMonth());
+        if (current) showMonth(now.getFullYear(), now.getMonth());
     }
 
     ColumnLayout {
@@ -33,6 +33,8 @@ WipePopup {
                 text: grid.title
                 color: Theme.accent
                 font.bold: true
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSize
                 horizontalAlignment: Text.AlignHCenter
                 Layout.fillWidth: true
             }
