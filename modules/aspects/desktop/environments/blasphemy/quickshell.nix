@@ -11,6 +11,10 @@
         systemd.enable = true;
       };
 
+      wayland.windowManager.hyprland.extraConfig = ''
+        hl.bind("SUPER + A", hl.dsp.exec_cmd("quickshell --config blasphemy ipc call island toggleControls"))
+      '';
+
       # Restart on palette change
       systemd.user.services.quickshell.Unit.X-Restart-Triggers = [
         "${./quickshell}"

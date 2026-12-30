@@ -18,7 +18,7 @@
     blasphemy-animations
     blasphemy-quickshell
     (stylix {
-      wallpaper = root + "/assets/wallpapers/whims_of_the_wind.webp";
+      wallpaper = root + "/assets/wallpapers/frog.webp";
     })
 
     (ghostty {

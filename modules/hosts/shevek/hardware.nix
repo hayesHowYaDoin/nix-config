@@ -1,9 +1,16 @@
-{inputs, ...}: {
-  den.aspects.shevek.nixos = {config, ...}: {
-    imports = [
-      "${inputs.nixpkgs}/nixos/modules/installer/scan/not-detected.nix"
+{hayes, inputs, ...}: {
+  den.aspects.shevek = {
+    includes = with hayes; [
+      audio
+      bluetooth
     ];
 
-    hardware.cpu.intel.updateMicrocode = config.hardware.enableRedistributableFirmware;
+    nixos = {config, ...}: {
+      imports = [
+        "${inputs.nixpkgs}/nixos/modules/installer/scan/not-detected.nix"
+      ];
+
+      hardware.cpu.intel.updateMicrocode = config.hardware.enableRedistributableFirmware;
+    };
   };
 }
