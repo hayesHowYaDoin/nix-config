@@ -11,6 +11,9 @@
       ];
 
       hardware.cpu.intel.updateMicrocode = config.hardware.enableRedistributableFirmware;
+
+      # Firmware updates, installed by hand with fwupdmgr
+      services.fwupd.enable = true;
     };
   };
 }
