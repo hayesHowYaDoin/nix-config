@@ -7,7 +7,7 @@ IslandView {
     // Sent just before an app starts, or an answer is copied
     signal chosen
 
-    readonly property string answer: Calculator.evaluate(input.text)
+    readonly property string answer: Calculator.evaluate(searchField.text)
     readonly property int rowHeight: 40
     readonly property string matches: results.values.map(app => app.id).join("\n")
     property string settledMatches
@@ -18,7 +18,7 @@ IslandView {
     function choose() {
         if (answer !== "") {
             chosen();
-            Quickshell.execDetached(["wl-copy", "--", answer]);
+            Clipboard.write(answer);
         } else if (selected < results.values.length) {
             const app = results.values[selected];
             chosen();
@@ -49,10 +49,10 @@ IslandView {
     onMatchesChanged: Qt.callLater(settle)
     onSelectedChanged: list.positionViewAtIndex(selected, ListView.Contain)
 
-    focusItem: input
+    focusItem: searchField
     onCurrentChanged: {
         if (!current) return;
-        input.text = "";
+        searchField.text = "";
         selected = 0;
         pointer = null;
     }
@@ -60,7 +60,7 @@ IslandView {
     implicitWidth: 420
     implicitHeight: searchField.height + 24 + (list.visible ? Math.min(list.count, 8) * rowHeight : rowHeight)
 
-    Item {
+    SearchField {
         id: searchField
 
         anchors {
@@ -69,54 +69,9 @@ IslandView {
             right: parent.right
             margins: 8
         }
-        height: 36
-
-        Text {
-            id: searchIcon
-
-            anchors {
-                left: parent.left
-                leftMargin: 12
-                verticalCenter: parent.verticalCenter
-            }
-            text: "\u{f0349}"
-            color: Theme.muted
-            font.family: Theme.fontFamily
-            font.pixelSize: 18
-        }
-
-        TextInput {
-            id: input
-
-            anchors {
-                left: searchIcon.right
-                right: parent.right
-                leftMargin: 14
-                rightMargin: 12
-                verticalCenter: parent.verticalCenter
-            }
-            clip: true
-            color: Theme.text
-            selectionColor: Theme.accent
-            font.family: Theme.fontFamily
-            font.pixelSize: 15
-
-            Keys.onPressed: event => {
-                if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab) root.move(1);
-                else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab) root.move(-1);
-                else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                    if (!event.isAutoRepeat) root.choose();
-                } else return;
-                event.accepted = true;
-            }
-
-            Text {
-                visible: input.text === ""
-                text: "Search apps, or type a sum"
-                color: Theme.muted
-                font: input.font
-            }
-        }
+        placeholder: "Search apps, or type a sum"
+        onMoved: step => root.move(step)
+        onAccepted: root.choose()
     }
 
     ListView {
@@ -138,7 +93,7 @@ IslandView {
             id: results
 
             // Kept up to date while closed too, so that it opens instantly
-            values: Apps.search(input.text)
+            values: Apps.search(searchField.text)
         }
 
         delegate: LauncherRow {

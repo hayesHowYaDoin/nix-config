@@ -65,6 +65,10 @@ PanelWindow {
         toggle(launcher);
     }
 
+    function toggleClipboard() {
+        toggle(clipboard);
+    }
+
     function askPassword() {
         previous = null;
         opened = authorization;
@@ -245,6 +249,12 @@ PanelWindow {
 
         LauncherView {
             id: launcher
+            current: root.view === this
+            onChosen: root.close()
+        }
+
+        ClipboardView {
+            id: clipboard
             current: root.view === this
             onChosen: root.close()
         }
