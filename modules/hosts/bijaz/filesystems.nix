@@ -11,7 +11,7 @@ in {
     # Disko declarative disk layout with btrfs
     disko.devices = {
       disk.main = {
-        device = "/dev/sdc";
+        device = "/dev/disk/by-id/ata-Samsung_SSD_870_EVO_1TB_S75BNL0X512944A";
         type = "disk";
         content = {
           type = "gpt";
