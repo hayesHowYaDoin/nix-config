@@ -2,7 +2,7 @@
   hayes.hyprland-keybinds = {
     mainMod ? "SUPER",
     terminal ? "ghostty",
-    launcher ? "fuzzel",
+    launcher,
     fileManager ? "nautilus",
     logout ? "hyprctl dispatch 'hl.dsp.exit()'",
     ...
