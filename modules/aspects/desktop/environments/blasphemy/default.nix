@@ -7,7 +7,9 @@
     hyprland
     hyprland-mouse
     hyprland-layout
-    (hyprland-keybinds {})
+    (hyprland-keybinds {
+      logout = "quickshell --config blasphemy ipc call island togglePower";
+    })
 
     xdg-portal
     gnome-keyring

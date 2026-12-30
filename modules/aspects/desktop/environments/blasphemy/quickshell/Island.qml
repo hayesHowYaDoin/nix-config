@@ -15,6 +15,8 @@ PanelWindow {
     property bool pinned: false
     // The view that was opened by a click, or null for the resting behavior
     property var opened: null
+    // The view that Escape and the back button return to, if any
+    property var previous: null
 
     readonly property var view: {
         if (opened) return opened;
@@ -28,17 +30,39 @@ PanelWindow {
     function close() {
         if (opened === calendar) stars.burst();
         opened = null;
+        previous = null;
         pinned = false;
     }
 
+    // Opens a view from within another, so that going back returns there
+    function show(view) {
+        previous = opened;
+        opened = view;
+    }
+
     function back() {
-        if ([wifi, bluetooth, notificationList].includes(opened)) opened = controls;
-        else close();
+        if (previous) {
+            opened = previous;
+            previous = null;
+        } else close();
+    }
+
+    // For keybinds, which open a view directly
+    function toggle(view) {
+        if (opened === view) {
+            close();
+            return;
+        }
+        previous = null;
+        opened = view;
     }
 
     function toggleControls() {
-        if (opened) close();
-        else opened = controls;
+        toggle(controls);
+    }
+
+    function togglePower() {
+        toggle(power);
     }
 
     // Takes the keyboard back from a password field that has gone away
@@ -55,8 +79,9 @@ PanelWindow {
     exclusiveZone: topMargin + clock.implicitHeight
     mask: Region { item: pill }
 
-    // Levels and urgent notifications should show over fullscreen windows too
-    WlrLayershell.layer: view === level || (view === notification && notification.urgent) ? WlrLayer.Overlay : WlrLayer.Top
+    // Levels, urgent notifications and anything opened by a keybind should show
+    // over fullscreen windows too
+    WlrLayershell.layer: opened || view === level || (view === notification && notification.urgent) ? WlrLayer.Overlay : WlrLayer.Top
     // Needed for typing passwords, and for Escape to work
     WlrLayershell.keyboardFocus: opened ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
@@ -110,6 +135,8 @@ PanelWindow {
 
         focus: true
         Keys.onEscapePressed: root.back()
+        // Lets views handle keys of their own
+        Keys.forwardTo: [root.view]
 
         HoverHandler {
             id: hover
@@ -130,9 +157,9 @@ PanelWindow {
         OverviewView {
             id: overview
             current: root.view === this
-            onClockClicked: root.opened = calendar
-            onControlsClicked: root.opened = controls
-            onMediaClicked: root.opened = media
+            onClockClicked: root.show(calendar)
+            onControlsClicked: root.show(controls)
+            onMediaClicked: root.show(media)
         }
 
         LevelView {
@@ -158,9 +185,10 @@ PanelWindow {
         ControlCenterView {
             id: controls
             current: root.view === this
-            onWifiClicked: root.opened = wifi
-            onBluetoothClicked: root.opened = bluetooth
-            onNotificationsClicked: root.opened = notificationList
+            onWifiClicked: root.show(wifi)
+            onBluetoothClicked: root.show(bluetooth)
+            onNotificationsClicked: root.show(notificationList)
+            onPowerClicked: root.show(power)
         }
 
         WifiView {
@@ -179,6 +207,12 @@ PanelWindow {
             id: notificationList
             current: root.view === this
             onBack: root.back()
+        }
+
+        PowerView {
+            id: power
+            current: root.view === this
+            onChosen: root.close()
         }
 
         NotificationView {
