@@ -87,12 +87,17 @@ PanelWindow {
 
     // The window never changes size. Only the pill inside it does, and clicks
     // around the pill pass through.
-    implicitWidth: 800
-    implicitHeight: 560
+    implicitWidth: 800 * Theme.scale
+    implicitHeight: 560 * Theme.scale
     // The same space below the pill as above it. Hyprland adds its own gap to
     // this, so leave that much out.
-    exclusiveZone: Math.max(0, topMargin + clock.implicitHeight + topMargin - WindowGap.top)
-    mask: Region { item: pill }
+    exclusiveZone: Math.max(0, topMargin + Math.round(clock.implicitHeight * Theme.scale) + topMargin - WindowGap.top)
+    mask: Region {
+        x: Math.floor((root.width - width) / 2)
+        y: root.topMargin
+        width: Math.ceil(pill.width * Theme.scale)
+        height: Math.ceil(pill.height * Theme.scale)
+    }
 
     // Levels, urgent notifications and anything opened by a keybind should show
     // over fullscreen windows too
@@ -131,6 +136,8 @@ PanelWindow {
 
     RectangularShadow {
         anchors.fill: pill
+        scale: Theme.scale
+        transformOrigin: Item.Top
         radius: pill.radius
         offset.y: 2
         blur: 12
@@ -142,6 +149,8 @@ PanelWindow {
 
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.topMargin
+        scale: Theme.scale
+        transformOrigin: Item.Top
         width: root.view.implicitWidth
         height: root.view.implicitHeight
         radius: Math.min(height / 2, 20)
@@ -272,6 +281,8 @@ PanelWindow {
 
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.topMargin
+        scale: Theme.scale
+        transformOrigin: Item.Top
         width: calendar.implicitWidth
         height: calendar.implicitHeight
     }

@@ -17,6 +17,8 @@ Singleton {
 
     readonly property string fontFamily: "monospace"
     readonly property int fontSize: 13
+    // Enlarges the whole island. Sizes everywhere else are before this.
+    readonly property real scale: 1.1
 
     FileView {
         id: file

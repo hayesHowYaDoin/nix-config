@@ -17,7 +17,7 @@ Rectangle {
     readonly property int selected: profiles.findIndex(entry => entry.profile === PowerProfiles.profile)
     readonly property real segmentWidth: (width - 8) / profiles.length
 
-    implicitWidth: 352
+    implicitWidth: 376
     implicitHeight: 44
     radius: 14
     color: Theme.surface
