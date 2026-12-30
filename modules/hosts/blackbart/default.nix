@@ -4,5 +4,6 @@
   den.aspects.blackbart.includes = with hayes; [
     sleepless
     i18n
+    (nix-gc {})
   ];
 }
