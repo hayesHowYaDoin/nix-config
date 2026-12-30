@@ -5,6 +5,7 @@
     i18n
     (nix-gc {})
     tailscale
-    (openssh {})
+    tailscale-ssh
+    remote-deploy
   ];
 }
