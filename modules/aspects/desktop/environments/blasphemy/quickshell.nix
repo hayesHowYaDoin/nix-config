@@ -15,6 +15,7 @@
 
       wayland.windowManager.hyprland.extraConfig = ''
         hl.bind("SUPER + A", hl.dsp.exec_cmd("quickshell --config blasphemy ipc call island toggleControls"))
+        hl.bind("SUPER + C", hl.dsp.exec_cmd("quickshell --config blasphemy ipc call island toggleClipboard"))
       '';
 
       # Restart on palette change

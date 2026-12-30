@@ -31,6 +31,10 @@ ShellRoot {
             root.focusedIsland()?.toggleLauncher();
         }
 
+        function toggleClipboard(): void {
+            root.focusedIsland()?.toggleClipboard();
+        }
+
         function togglePower(): void {
             root.focusedIsland()?.togglePower();
         }

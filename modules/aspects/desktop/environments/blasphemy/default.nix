@@ -17,6 +17,7 @@
     gnome-keyring
     native-wayland-apps
     wayland-utils
+    cliphist
 
     blasphemy-appearance
     blasphemy-animations
