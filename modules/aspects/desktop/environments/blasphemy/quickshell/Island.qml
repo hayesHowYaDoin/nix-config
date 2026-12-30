@@ -21,6 +21,7 @@ PanelWindow {
         if (Notifications.current && focused) return notification;
         if (hover.hovered || pinned) return overview;
         if (LevelMonitor.active && focused) return level;
+        if (Media.announcing && focused) return track;
         return clock;
     }
 
@@ -64,6 +65,14 @@ PanelWindow {
         target: Notifications
         property: "paused"
         value: root.view === notification && hover.hovered
+    }
+
+    // Nothing left to show once the last player quits
+    Connections {
+        target: Media
+        function onCurrentChanged() {
+            if (!Media.current && root.opened === media) root.close();
+        }
     }
 
     HyprlandFocusGrab {
@@ -123,10 +132,21 @@ PanelWindow {
             current: root.view === this
             onClockClicked: root.opened = calendar
             onControlsClicked: root.opened = controls
+            onMediaClicked: root.opened = media
         }
 
         LevelView {
             id: level
+            current: root.view === this
+        }
+
+        TrackView {
+            id: track
+            current: root.view === this
+        }
+
+        MediaView {
+            id: media
             current: root.view === this
         }
 

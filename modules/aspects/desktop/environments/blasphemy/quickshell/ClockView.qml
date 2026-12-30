@@ -1,36 +1,37 @@
 import QtQuick
 
 IslandView {
-    implicitWidth: label.implicitWidth + 32 + (dot.visible ? 12 : 0)
+    implicitWidth: content.implicitWidth + 32
     implicitHeight: 32
 
-    Rectangle {
-        id: dot
+    Row {
+        id: content
 
-        anchors {
-            left: parent.left
-            leftMargin: 14
-            verticalCenter: parent.verticalCenter
+        anchors.centerIn: parent
+        spacing: 8
+
+        // Unread notifications
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: Notifications.history.length > 0
+            width: 6
+            height: 6
+            radius: 3
+            color: Notifications.doNotDisturb ? Theme.muted : Theme.accent
         }
-        visible: Notifications.history.length > 0
-        width: 6
-        height: 6
-        radius: 3
-        color: Notifications.doNotDisturb ? Theme.muted : Theme.accent
-    }
 
-    Text {
-        id: label
-
-        anchors {
-            right: parent.right
-            rightMargin: 16
-            verticalCenter: parent.verticalCenter
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Time.brief
+            color: Theme.text
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSize
+            font.bold: true
         }
-        text: Time.brief
-        color: Theme.text
-        font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSize
-        font.bold: true
+
+        Equalizer {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: Media.playing
+        }
     }
 }
