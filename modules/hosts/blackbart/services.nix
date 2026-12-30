@@ -3,6 +3,7 @@
     (qbittorrent {
       downloadsDir = "/var/lib/media-pipeline/downloads";
       incompleteDir = "/var/lib/media-pipeline/incomplete";
+      networkInterface = "wgnord";
     })
     (prowlarr {})
     radarr

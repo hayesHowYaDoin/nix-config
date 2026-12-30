@@ -5,6 +5,7 @@
     dataDir ? "/var/lib/qbittorrent",
     port ? 8080,
     incompleteDir ? null,
+    networkInterface ? null, # Uses every one of them if this isn't set
     ...
   }: {
     name = "qbittorrent-svc/${user}";
@@ -93,6 +94,9 @@
           ${lib.optionalString (incompleteDir != null) ''
             BitTorrent\Session\TempPathEnabled=true
             BitTorrent\Session\TempPath=${incompleteDir}
+          ''}${lib.optionalString (networkInterface != null) ''
+            BitTorrent\Session\Interface=${networkInterface}
+            BitTorrent\Session\InterfaceName=${networkInterface}
           ''}EOF
           fi
           chown -R ${user}:${user} ${dataDir}

@@ -13,11 +13,13 @@
       peerPublicKey = "mohrVW5iptcR0gt3Y/R8dcgmonn9ZAlsVwvxf60OdCM=";
     })
     hayes.sops
-    hayes.vpn-killswitch
+    (hayes.vpn-killswitch {interface = "eno1";})
   ];
 
   den.aspects.blackbart.nixos = {config, ...}: {
     networking.useDHCP = true;
+
+    vpn.services = ["prowlarr" "qbittorrent" "radarr" "sonarr"];
 
     sops.secrets.tailscale_authkey = {};
     services.tailscale.authKeyFile = config.sops.secrets.tailscale_authkey.path;
