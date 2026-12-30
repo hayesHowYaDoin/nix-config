@@ -1,7 +1,6 @@
 import Quickshell.Services.Pipewire
 import QtQuick
 
-// Click to mute, scroll to change the volume
 BarButton {
     QtObject {
         id: icons
