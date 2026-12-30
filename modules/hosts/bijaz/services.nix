@@ -4,6 +4,8 @@
     steam
     moonlight
     tailscale
+    tailscale-ssh
+    remote-deploy
     (sddm {
       autoLoginUser = "jordan";
       defaultSession = "steam-big-picture";

@@ -15,7 +15,6 @@
         default-editor
         default-shell
         flakes
-        remote-deploy
         time
         unfree
       ];
