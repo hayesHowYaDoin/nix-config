@@ -1,11 +1,15 @@
 {
+  # qBittorrent keeps its own settings, so set these in its web page:
+  #   Downloads > Default Save Path: downloadsDir
+  #   Downloads > Keep incomplete torrents in: incompleteDir
+  #   Advanced > Network interface: the VPN, if there is one
+  # On a new install, the password is in: journalctl -u qbittorrent
   hayes.qbittorrent = {
     downloadsDir,
     user ? "qbittorrent",
     dataDir ? "/var/lib/qbittorrent",
     port ? 8080,
     incompleteDir ? null,
-    networkInterface ? null, # Uses every one of them if this isn't set
     ...
   }: {
     name = "qbittorrent-svc/${user}";
@@ -74,36 +78,6 @@
       systemd.tmpfiles.rules =
         ["d ${downloadsDir} 0700 ${user} ${user} -"]
         ++ lib.optional (incompleteDir != null) "d ${incompleteDir} 0700 ${user} ${user} -";
-
-      system.activationScripts."qbittorrent-${user}-config" = {
-        text = ''
-          mkdir -p ${dataDir}/qBittorrent/config
-          if [ ! -f ${dataDir}/qBittorrent/config/qBittorrent.conf ]; then
-            cat > ${dataDir}/qBittorrent/config/qBittorrent.conf << 'EOF'
-          [Preferences]
-          WebUI\Address=0.0.0.0
-          WebUI\Port=${toString port}
-          Downloads\SavePath=${downloadsDir}
-          ${lib.optionalString (incompleteDir != null) ''
-            Downloads\TempPathEnabled=true
-            Downloads\TempPath=${incompleteDir}
-          ''}General\UseRandomPort=false
-          Connection\PortRangeMin=6881
-          Advanced\RecheckOnCompletion=false
-          BitTorrent\Session\DefaultSavePath=${downloadsDir}
-          ${lib.optionalString (incompleteDir != null) ''
-            BitTorrent\Session\TempPathEnabled=true
-            BitTorrent\Session\TempPath=${incompleteDir}
-          ''}${lib.optionalString (networkInterface != null) ''
-            BitTorrent\Session\Interface=${networkInterface}
-            BitTorrent\Session\InterfaceName=${networkInterface}
-          ''}EOF
-          fi
-          chown -R ${user}:${user} ${dataDir}
-          chmod 600 ${dataDir}/qBittorrent/config/qBittorrent.conf
-        '';
-        deps = [];
-      };
     };
   };
 }
