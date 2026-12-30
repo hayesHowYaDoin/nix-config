@@ -14,6 +14,9 @@
 
       # Firmware updates, installed by hand with fwupdmgr
       services.fwupd.enable = true;
+
+      # Raises the firmware's 25 W limit on sustained CPU power
+      services.thermald.enable = true;
     };
   };
 }

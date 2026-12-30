@@ -1,7 +1,9 @@
 {
   hayes.blasphemy-quickshell = {
-    # Reports battery state to the bar
-    provides.to-hosts.nixos.services.upower.enable = true;
+    provides.to-hosts.nixos.services = {
+      upower.enable = true; # Reports battery state
+      power-profiles-daemon.enable = true; # Switches power modes
+    };
 
     homeManager = {config, ...}: {
       programs.quickshell = {

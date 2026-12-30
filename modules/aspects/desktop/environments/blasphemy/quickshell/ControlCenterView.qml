@@ -64,6 +64,10 @@ IslandView {
             onClicked: root.notificationsClicked()
         }
 
+        PowerProfilePicker {
+            width: parent.width
+        }
+
         Row {
             width: parent.width
             spacing: 8
