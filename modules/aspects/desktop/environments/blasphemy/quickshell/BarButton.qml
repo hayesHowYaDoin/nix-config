@@ -3,6 +3,7 @@ import QtQuick
 MouseArea {
     property alias text: label.text
     property alias textColor: label.color
+    property alias fontSize: label.font.pixelSize
     property int padding: 8
 
     id: root
