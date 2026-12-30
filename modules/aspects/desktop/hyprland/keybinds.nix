@@ -4,6 +4,7 @@
     terminal ? "ghostty",
     launcher ? "fuzzel",
     fileManager ? "nautilus",
+    logout ? "hyprctl dispatch 'hl.dsp.exit()'",
     ...
   }: {
     homeManager = {
@@ -16,7 +17,7 @@
         hl.bind(mod .. " + D", exec(${builtins.toJSON launcher}))
         hl.bind(mod .. " + E", exec(${builtins.toJSON fileManager}))
         hl.bind(mod .. " + L", exec("hyprlock"))
-        hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
+        hl.bind(mod .. " + SHIFT + E", exec(${builtins.toJSON logout}))
 
         hl.bind(mod .. " + Q", hl.dsp.window.close())
         hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))

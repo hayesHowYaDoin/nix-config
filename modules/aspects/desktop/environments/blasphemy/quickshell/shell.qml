@@ -13,6 +13,10 @@ ShellRoot {
     IpcHandler {
         target: "island"
 
+        function togglePower(): void {
+            islands.instances.find(island => island.focused)?.togglePower();
+        }
+
         function toggleControls(): void {
             islands.instances.find(island => island.focused)?.toggleControls();
         }
