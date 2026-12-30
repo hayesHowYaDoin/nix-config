@@ -45,6 +45,7 @@ ToggleListView {
 
             // Set while pairing from here, so that it connects once paired
             property bool connectWhenPaired: false
+            property string error: ""
 
             icon: {
                 const kind = modelData.icon;
@@ -57,6 +58,7 @@ ToggleListView {
             }
             name: modelData.name
             active: modelData.connected
+            failed: error !== ""
             expanded: root.expandedDevice === modelData
             status: {
                 if (modelData.pairing) return "Pairing...";
@@ -64,13 +66,18 @@ ToggleListView {
                 if (modelData.state === BluetoothDeviceState.Disconnecting) return "Disconnecting...";
                 if (modelData.connected)
                     return modelData.batteryAvailable ? Math.round(modelData.battery * 100) + "%" : "Connected";
+                if (error) return error;
                 return modelData.paired ? "Paired" : "";
             }
 
             onClicked: {
+                error = "";
                 if (expanded) root.expandedDevice = null;
                 else if (modelData.connected) root.expandedDevice = modelData;
-                else if (modelData.pairing) modelData.cancelPair();
+                else if (modelData.pairing) {
+                    connectWhenPaired = false;
+                    modelData.cancelPair();
+                }
                 else if (modelData.paired) modelData.connect();
                 else {
                     connectWhenPaired = true;
@@ -78,8 +85,22 @@ ToggleListView {
                 }
             }
 
+            // Leaves a moment for the device to be reported as paired
+            Timer {
+                id: pairingCheck
+                interval: 500
+                onTriggered: {
+                    if (!row.connectWhenPaired || row.modelData.paired || row.modelData.pairing) return;
+                    row.connectWhenPaired = false;
+                    row.error = "Couldn't pair";
+                }
+            }
+
             Connections {
                 target: row.modelData
+                function onPairingChanged() {
+                    if (!row.modelData.pairing) pairingCheck.restart();
+                }
                 function onPairedChanged() {
                     if (!row.modelData.paired || !row.connectWhenPaired) return;
                     row.connectWhenPaired = false;
