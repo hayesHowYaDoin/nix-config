@@ -1,7 +1,14 @@
 import Quickshell
 import Quickshell.Io
+import QtQuick
 
 ShellRoot {
+    id: root
+
+    function focusedIsland(): var {
+        return islands.instances.find(island => island.focused) ?? islands.instances[0];
+    }
+
     Variants {
         id: islands
 
@@ -9,20 +16,27 @@ ShellRoot {
         Island {}
     }
 
+    Connections {
+        target: Authorization
+        function onRequested() {
+            root.focusedIsland()?.askPassword();
+        }
+    }
+
     // Called by keybinds, see quickshell.nix
     IpcHandler {
         target: "island"
 
         function toggleLauncher(): void {
-            islands.instances.find(island => island.focused)?.toggleLauncher();
+            root.focusedIsland()?.toggleLauncher();
         }
 
         function togglePower(): void {
-            islands.instances.find(island => island.focused)?.togglePower();
+            root.focusedIsland()?.togglePower();
         }
 
         function toggleControls(): void {
-            islands.instances.find(island => island.focused)?.toggleControls();
+            root.focusedIsland()?.toggleControls();
         }
     }
 }

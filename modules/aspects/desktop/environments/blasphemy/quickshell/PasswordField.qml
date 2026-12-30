@@ -2,6 +2,7 @@ import QtQuick
 
 Rectangle {
     property alias text: input.text
+    property string placeholder: "Password"
 
     signal accepted
 
@@ -41,7 +42,8 @@ Rectangle {
             verticalCenter: parent.verticalCenter
         }
         visible: input.text === ""
-        text: "Password"
+        text: parent.placeholder
+        textFormat: Text.PlainText
         color: Theme.muted
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSize
