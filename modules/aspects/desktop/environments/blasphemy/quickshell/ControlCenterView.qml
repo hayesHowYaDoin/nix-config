@@ -6,6 +6,7 @@ IslandView {
     signal wifiClicked
     signal bluetoothClicked
     signal notificationsClicked
+    signal systemClicked
     signal powerClicked
 
     implicitWidth: tiles.implicitWidth + 24
@@ -49,22 +50,36 @@ IslandView {
             }
         }
 
+        ControlTile {
+            width: parent.width
+            icon: Notifications.doNotDisturb ? "\u{f009b}" : "\u{f009a}"
+            title: "Notifications"
+            active: !Notifications.doNotDisturb
+            status: {
+                const count = Notifications.history.length;
+                const waiting = count === 0 ? "Nothing new" : count + " waiting";
+                return Notifications.doNotDisturb ? "Do Not Disturb · " + waiting : waiting;
+            }
+            onToggled: Notifications.doNotDisturb = !Notifications.doNotDisturb
+            onClicked: root.notificationsClicked()
+        }
+
         Row {
             width: parent.width
             spacing: 8
 
             ControlTile {
                 width: parent.width - powerButton.width - parent.spacing
-                icon: Notifications.doNotDisturb ? "\u{f009b}" : "\u{f009a}"
-                title: "Notifications"
-                active: !Notifications.doNotDisturb
+                icon: "\u{f04c5}"
+                title: "System"
                 status: {
-                    const count = Notifications.history.length;
-                    const waiting = count === 0 ? "Nothing new" : count + " waiting";
-                    return Notifications.doNotDisturb ? "Do Not Disturb · " + waiting : waiting;
+                    const parts = ["CPU " + Math.round(SystemStats.cpu * 100) + "%", "RAM " + Math.round(SystemStats.memory * 100) + "%"];
+                    if (SystemStats.hasTemperature) parts.push(Math.round(SystemStats.temperature) + "°");
+                    return parts.join(" · ");
                 }
-                onToggled: Notifications.doNotDisturb = !Notifications.doNotDisturb
-                onClicked: root.notificationsClicked()
+                // Nothing to switch off, so the badge opens it too
+                onToggled: root.systemClicked()
+                onClicked: root.systemClicked()
             }
 
             PowerButton {

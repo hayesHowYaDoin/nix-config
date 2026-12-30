@@ -79,7 +79,7 @@ PanelWindow {
     // The window never changes size. Only the pill inside it does, and clicks
     // around the pill pass through.
     implicitWidth: 800
-    implicitHeight: 460
+    implicitHeight: 560
     exclusiveZone: topMargin + clock.implicitHeight
     mask: Region { item: pill }
 
@@ -192,6 +192,7 @@ PanelWindow {
             onWifiClicked: root.show(wifi)
             onBluetoothClicked: root.show(bluetooth)
             onNotificationsClicked: root.show(notificationList)
+            onSystemClicked: root.show(system)
             onPowerClicked: root.show(power)
         }
 
@@ -217,6 +218,11 @@ PanelWindow {
             id: power
             current: root.view === this
             onChosen: root.close()
+        }
+
+        SystemView {
+            id: system
+            current: root.view === this
         }
 
         LauncherView {
