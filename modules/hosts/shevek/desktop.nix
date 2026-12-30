@@ -8,6 +8,7 @@
     provides.jordan = {
       includes = with hayes; [
         blasphemy
+        fingerprint
         (hyprland-monitors {
           monitors = [
             # Built-in panel

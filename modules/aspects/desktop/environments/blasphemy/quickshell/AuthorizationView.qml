@@ -10,21 +10,56 @@ IslandView {
     property string message
     property string action
 
+    // Typed while the fingerprint reader still has its turn
+    property string pending
+    // Hides messages from before the password was sent
+    property bool submitted: false
+
     readonly property string status: {
         if (!flow) return "";
-        if (!waiting) return "Checking...";
+        if (pending) return "Waiting for the fingerprint reader...";
+        if (submitted) return "Checking...";
         if (flow.supplementaryMessage) return flow.supplementaryMessage;
+        if (!waiting) return "Checking...";
         return flow.failed ? "Wrong password, try again" : "";
     }
 
     function submit() {
-        if (field.text === "" || !waiting) return;
-        Authorization.submit(field.text);
+        if (field.text === "" || !flow || submitted) return;
+        if (waiting) send(field.text);
+        else pending = field.text;
         field.text = "";
     }
 
-    onFlowChanged: {
+    function send(password: string) {
+        submitted = true;
+        Authorization.submit(password);
+    }
+
+    function reset() {
         field.text = "";
+        pending = "";
+        submitted = false;
+    }
+
+    onWaitingChanged: {
+        if (!waiting) return;
+        submitted = false;
+        if (!pending) return;
+        const password = pending;
+        pending = "";
+        send(password);
+    }
+
+    Connections {
+        target: root.flow
+        function onSupplementaryMessageChanged() {
+            root.submitted = false;
+        }
+    }
+
+    onFlowChanged: {
+        reset();
         if (!flow) return;
         message = flow.message;
         action = flow.actionId;
@@ -32,7 +67,7 @@ IslandView {
 
     // However it was closed, a request that's still open has been turned down
     onCurrentChanged: {
-        field.text = "";
+        reset();
         if (!current) Authorization.cancel();
     }
 
@@ -115,7 +150,7 @@ IslandView {
                 text: root.status
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
-                color: root.waiting ? Theme.urgent : Theme.muted
+                color: root.flow?.supplementaryIsError || (root.waiting && root.flow?.failed) ? Theme.urgent : Theme.muted
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
             }
