@@ -28,6 +28,7 @@
           {
             window-decoration = windowDecoration;
             background-opacity = opacity;
+            confirm-close-surface = false;
           }
           // lib.optionalAttrs (config.colorScheme or null != null) {
             background = config.colorScheme.palette.base00;
