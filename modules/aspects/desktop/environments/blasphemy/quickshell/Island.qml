@@ -89,7 +89,9 @@ PanelWindow {
     // around the pill pass through.
     implicitWidth: 800
     implicitHeight: 560
-    exclusiveZone: topMargin + clock.implicitHeight
+    // The same space below the pill as above it. Hyprland adds its own gap to
+    // this, so leave that much out.
+    exclusiveZone: Math.max(0, topMargin + clock.implicitHeight + topMargin - WindowGap.top)
     mask: Region { item: pill }
 
     // Levels, urgent notifications and anything opened by a keybind should show
