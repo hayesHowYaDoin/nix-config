@@ -65,6 +65,11 @@ PanelWindow {
         toggle(launcher);
     }
 
+    function askPassword() {
+        previous = null;
+        opened = authorization;
+    }
+
     function togglePower() {
         toggle(power);
     }
@@ -101,6 +106,14 @@ PanelWindow {
         target: Media
         function onCurrentChanged() {
             if (!Media.current && root.opened === media) root.close();
+        }
+    }
+
+    // Closes once a request is over, however it ended
+    Connections {
+        target: Authorization
+        function onFlowChanged() {
+            if (!Authorization.flow && root.opened === authorization) root.close();
         }
     }
 
@@ -222,6 +235,11 @@ PanelWindow {
 
         SystemView {
             id: system
+            current: root.view === this
+        }
+
+        AuthorizationView {
+            id: authorization
             current: root.view === this
         }
 
