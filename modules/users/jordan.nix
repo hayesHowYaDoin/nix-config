@@ -8,6 +8,7 @@
       den.batteries.define-user
       den.batteries.primary-user
       hayes.git
+      hayes.yazi
     ];
 
     provides.to-hosts.nixos = {pkgs, ...}: {
@@ -43,7 +44,6 @@
         fd
         fzf
         htop
-        impala
         lazygit
         nitch
         oh-my-posh
@@ -54,7 +54,6 @@
         typst
         usbutils
         xclip
-        yazi
         zip
         zoxide
       ];

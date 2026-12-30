@@ -52,8 +52,8 @@
             ];
           }
           // lib.optionalAttrs (shader != null) {
-            custom-shader = builtins.toString shader;
-            custom-shader-animation = "always";
+            custom-shader = "${shader}";
+            custom-shader-animation = true; # Only in the focused terminal
           };
       };
 
