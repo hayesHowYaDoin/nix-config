@@ -9,7 +9,6 @@
       defaultSession = "steam-big-picture";
     })
     bluetooth
-    (btrbk {})
   ];
 
   den.aspects.bijaz.nixos = {config, lib, pkgs, ...}: let
