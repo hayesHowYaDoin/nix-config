@@ -7,11 +7,7 @@
       programs.hyprlock = {
         enable = true;
         settings = {
-          general = {
-            hide_cursor = true;
-            grace = 2;
-            disable_loading_bar = true;
-          };
+          general.hide_cursor = true;
 
           background = {
             path = "screenshot";

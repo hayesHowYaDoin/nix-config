@@ -43,15 +43,15 @@
         hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
         hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
+        local locked = { locked = true }
         local held = { locked = true, repeating = true }
         hl.bind("XF86AudioRaiseVolume", exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"), held)
         hl.bind("XF86AudioLowerVolume", exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), held)
-        hl.bind("XF86AudioMute", exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), held)
-        hl.bind("XF86AudioMicMute", exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), held)
+        hl.bind("XF86AudioMute", exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), locked)
+        hl.bind("XF86AudioMicMute", exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), locked)
         hl.bind("XF86MonBrightnessUp", exec("brightnessctl s 10%+"), held)
         hl.bind("XF86MonBrightnessDown", exec("brightnessctl s 10%-"), held)
 
-        local locked = { locked = true }
         hl.bind("XF86AudioNext", exec("playerctl next"), locked)
         hl.bind("XF86AudioPause", exec("playerctl play-pause"), locked)
         hl.bind("XF86AudioPlay", exec("playerctl play-pause"), locked)
