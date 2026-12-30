@@ -1,6 +1,7 @@
 {
   den,
   hayes,
+  inputs,
   ...
 }: {
   den.aspects.jordan = {
@@ -56,6 +57,8 @@
         xclip
         zip
         zoxide
+
+        inputs.claude-code-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
     };
   };
