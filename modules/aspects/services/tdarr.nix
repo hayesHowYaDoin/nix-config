@@ -1,63 +1,54 @@
 {
   hayes.tdarr = {
     mediaDir,
-    user ? "tdarr",
+    # Owner of the media, so replaced files keep it
+    uid,
+    gid,
     dataDir ? "/var/lib/tdarr",
-    cacheSize ? "8G",
-    webPort ? 8265,
-    serverPort ? 8266,
+    # Worker limits are saved under this name
+    nodeName ? "internal",
+    port ? 8265,
     gpu ? true,
     timezone ? "America/Denver",
     ...
   }: {
-    nixos = {config, ...}: {
-      users.users.${user} = {
-        isSystemUser = true;
-        group = user;
-      };
-      users.groups.${user} = {};
-
+    nixos = {
       systemd.services.podman-tdarr = {
-        after = ["mnt-d.mount"];
-        requires = ["mnt-d.mount"];
-      };
-
-      fileSystems."/var/cache/tdarr" = {
-        device = "tmpfs";
-        fsType = "tmpfs";
-        options = ["size=${cacheSize}" "mode=1777"];
+        unitConfig.RequiresMountsFor = [dataDir mediaDir];
+        preStart = ''
+          install -d -o ${toString uid} -g ${toString gid} ${dataDir}/{server,configs,logs,cache}
+        '';
       };
 
       virtualisation.oci-containers = {
         backend = "podman";
         containers.tdarr = {
-          image = "ghcr.io/haveagitgat/tdarr:latest";
+          # 2.58.02, pinned so it only updates on purpose
+          image = "ghcr.io/haveagitgat/tdarr@sha256:20a5656c4af4854e1877046294f77113f949d27e35940a9a65f231423d063207";
           autoStart = true;
 
           environment = {
             TZ = timezone;
-            PUID = toString config.users.users.${user}.uid;
-            PGID = toString config.users.groups.${user}.gid;
+            PUID = toString uid;
+            PGID = toString gid;
             serverIP = "0.0.0.0";
-            serverPort = toString serverPort;
-            webUIPort = toString webPort;
+            serverPort = "8266";
+            webUIPort = toString port;
             internalNode = "true";
             inContainer = "true";
             ffmpegVersion = "7";
-            nodeName = "internal";
+            inherit nodeName;
           };
 
-          ports = [
-            "${toString webPort}:${toString webPort}"
-            "${toString serverPort}:${toString serverPort}"
-          ];
+          # It has no password, and published ports skip the firewall
+          ports = ["127.0.0.1:${toString port}:${toString port}"];
 
           volumes = [
             "${dataDir}/server:/app/server"
             "${dataDir}/configs:/app/configs"
             "${dataDir}/logs:/app/logs"
             "${mediaDir}:/media"
-            "/var/cache/tdarr:/temp"
+            "${dataDir}/cache:/temp"
           ];
 
           extraOptions =
@@ -66,17 +57,6 @@
             else [];
         };
       };
-
-      system.activationScripts."tdarr-setup-${user}" = {
-        text = ''
-          mkdir -p ${dataDir}/{server,configs,logs}
-          chown -R ${user}:${user} ${dataDir}
-          chmod -R 755 ${dataDir}
-        '';
-        deps = [];
-      };
-
-      networking.firewall.allowedTCPPorts = [webPort serverPort];
     };
   };
 }
