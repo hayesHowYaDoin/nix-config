@@ -1,12 +1,5 @@
-{hayes, ...}: {
+{
   hayes.romm = {
-    includes = [
-      (hayes.tailscale-serve {
-        name = "romm";
-        port = 9002;
-      })
-    ];
-
     nixos = {config, ...}: let
       libraryPath = "/mnt/d/media/games";
       serviceDataPath = "/mnt/d/.services/romm";

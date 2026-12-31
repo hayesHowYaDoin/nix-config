@@ -1,4 +1,4 @@
-{hayes, ...}: {
+{
   hayes.vaultwarden = {
     dataDir ? "/var/lib/vaultwarden",
     port ? 8222,
@@ -6,13 +6,6 @@
     signupsAllowed ? false,
     ...
   }: {
-    includes = [
-      (hayes.tailscale-serve {
-        name = "vaultwarden";
-        inherit port;
-      })
-    ];
-
     nixos = {config, ...}: {
       services.vaultwarden = {
         enable = true;
@@ -22,7 +15,7 @@
             if domain != null
             then domain
             else "https://${config.networking.hostName}.zeedonk-eagle.ts.net:${toString port}";
-          ROCKET_ADDRESS = "127.0.0.1"; # Only reachable through Tailscale Serve
+          ROCKET_ADDRESS = "127.0.0.1"; # Needs HTTPS, so the host puts a proxy such as Tailscale Serve in front
           ROCKET_PORT = port;
           SIGNUPS_ALLOWED = signupsAllowed;
         };

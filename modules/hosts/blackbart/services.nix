@@ -12,5 +12,9 @@
       quarantineRetentionDays = 7;
     })
     (ntfy {})
+    (tailscale-serve {
+      name = "ntfy";
+      port = 8585;
+    })
   ];
 }
