@@ -81,7 +81,9 @@
         backend = "podman";
         containers = {
           romm = {
-            image = "rommapp/romm:latest";
+            # Pinned, so it only updates on purpose
+            image = "docker.io/rommapp/romm@sha256:2b7a1714b287f69b081ad2a63bb8c2fa673666a17b2f21322b580b0cd51cb266";
+            dependsOn = ["romm-db"];
             autoStart = true;
 
             environment = {
@@ -108,7 +110,8 @@
           };
 
           romm-db = {
-            image = "mariadb:latest";
+            # 12.2.2
+            image = "docker.io/library/mariadb@sha256:e0236fc6386e7eacd9359e59d0a078bd7aa0d18280d36d13061121bedeaee903";
             autoStart = true;
 
             environment = {
