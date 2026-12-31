@@ -22,6 +22,7 @@ in {
 
     bijaz = host "bijaz";
     blackbart = host "blackbart";
+    severian = host "severian";
     shevek = host "shevek";
   };
 }

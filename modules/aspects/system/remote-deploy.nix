@@ -16,7 +16,7 @@
 
     # The machines that can deploy. Each has its own key, in ~/.ssh/deploy.
     users.users.root.openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHy/L3qVyQl4+36wvjCZ214uMqVt7SmZtKdXQRcDbqb0 deploy@sevarian"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHy/L3qVyQl4+36wvjCZ214uMqVt7SmZtKdXQRcDbqb0 deploy@severian"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMHyzyyA3uaN4h6FZQN/Qr4HdQI0dea521v1AcSIVIHc deploy@shevek"
     ];
   };
