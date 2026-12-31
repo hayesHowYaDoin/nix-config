@@ -1,16 +1,9 @@
-{hayes, ...}: {
+{
   hayes.ntfy = {
     port ? 8585,
     domain ? null,
     ...
   }: {
-    includes = [
-      (hayes.tailscale-serve {
-        name = "ntfy";
-        inherit port;
-      })
-    ];
-
     nixos = {config, ...}: {
       services.ntfy-sh = {
         enable = true;
