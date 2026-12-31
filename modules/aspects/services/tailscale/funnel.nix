@@ -1,5 +1,7 @@
 {
-  hayes.tailscale-funnel = {
+  # Called as a functor so each name is its own aspect. As a plain function, den
+  # would only keep the first one a host includes.
+  hayes.tailscale-funnel.__functor = _: {
     name,
     port,
     httpsPort ? null,

@@ -1,5 +1,7 @@
 {
-  hayes.tailscale-serve = {
+  # Called as a functor so each name is its own aspect. As a plain function, den
+  # would only keep the first one a host includes.
+  hayes.tailscale-serve.__functor = _: {
     name,
     port,
     upstream ? "http://localhost:${toString port}",
