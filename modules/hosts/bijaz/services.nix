@@ -11,6 +11,9 @@
       defaultSession = "steam-big-picture";
     })
     bluetooth
+    uptime-kuma
+    budgetviz
+    jellyseerr
   ];
 
   den.aspects.bijaz.nixos = {config, lib, pkgs, ...}: let
