@@ -31,39 +31,35 @@
         btrbk
       ];
 
+      # Only creates what's missing. Ownership of existing files is left alone:
+      # Immich and the other services keep their own.
       system.activationScripts.storage-setup = {
         text = ''
           mkdir -p ${mountPoint}
 
           if mountpoint -q ${mountPoint}; then
-            ${builtins.concatStringsSep "\n" (map (d: "mkdir -p ${mountPoint}/${d}") plainDirs)}
+            ${builtins.concatStringsSep "\n" (map (d: ''
+                if [ ! -e "${mountPoint}/${d}" ]; then
+                  install -d -o ${user} -g users -m 775 "${mountPoint}/${d}"
+                fi
+              '')
+              plainDirs)}
 
             ${builtins.concatStringsSep "\n" (map (sv: ''
-                if ! ${pkgs.btrfs-progs}/bin/btrfs subvolume show ${mountPoint}/${sv} &>/dev/null; then
+                if [ ! -e "${mountPoint}/${sv}" ]; then
                   echo "Creating btrfs subvolume: ${mountPoint}/${sv}"
-                  ${pkgs.btrfs-progs}/bin/btrfs subvolume create ${mountPoint}/${sv}
+                  ${pkgs.btrfs-progs}/bin/btrfs subvolume create "${mountPoint}/${sv}"
+                  ${
+                  if sv == ".services"
+                  then ""
+                  else ''chown ${user}:users "${mountPoint}/${sv}" && chmod 775 "${mountPoint}/${sv}"''
+                }
                 fi
               '')
               subvolumes)}
-
-            chown ${user}:users ${mountPoint}
-            chmod 775 ${mountPoint}
-            ${builtins.concatStringsSep "\n" (map (d: ''
-                if [ -e "${mountPoint}/${d}" ]; then
-                  chown -R ${user}:users ${mountPoint}/${d}
-                  chmod -R 775 ${mountPoint}/${d}
-                fi
-              '') (plainDirs ++ (builtins.filter (sv: sv != ".services") subvolumes)))}
-
-            if [ -e "${mountPoint}/.services" ]; then
-              chown root:root ${mountPoint}/.services
-              chmod 755 ${mountPoint}/.services
-            fi
-
-            chmod 755 ${mountPoint}/.snapshots 2>/dev/null || true
           fi
         '';
-        deps = [];
+        deps = ["users" "groups"];
       };
 
       systemd.services.btrfs-scrub = {
