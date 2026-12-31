@@ -111,12 +111,6 @@ in {
         Home =
           on "sevarian" [
             {
-              name = "Home Assistant";
-              port = 8123;
-              icon = "home-assistant.png";
-              description = "Home automation platform";
-            }
-            {
               name = "Mealie";
               port = 9000;
               icon = "mealie.png";
