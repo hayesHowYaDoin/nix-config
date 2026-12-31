@@ -18,6 +18,17 @@
       name = "romm";
       port = 9002;
     })
+    (tdarr {
+      mediaDir = "/mnt/d/media";
+      dataDir = "/mnt/d/.services/tdarr";
+      uid = 1000; # jordan
+      gid = 100; # users
+      nodeName = "sevarian-internal";
+    })
+    (tailscale-serve {
+      name = "tdarr";
+      port = 8265;
+    })
     (samba {
       user = "jordan";
       shares = {

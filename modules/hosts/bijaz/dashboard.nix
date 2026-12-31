@@ -81,6 +81,8 @@ in {
             {
               name = "Tdarr";
               port = 8265;
+              scheme = "https";
+              useTailnet = true;
               icon = "tdarr.png";
               description = "Media transcoding";
             }
