@@ -36,6 +36,7 @@
     })
     (clamav-scan {
       scanDirs = ["/mnt/d"];
+      quarantineDir = "/mnt/d/.quarantine";
       excludeDirs = ["/mnt/d/.snapshots"]; # Copies of the same files
     })
     (samba {
