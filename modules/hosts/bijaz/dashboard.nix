@@ -113,6 +113,8 @@ in {
             {
               name = "Mealie";
               port = 9000;
+              scheme = "https";
+              useTailnet = true;
               icon = "mealie.png";
               description = "Recipe manager & meal planner";
             }

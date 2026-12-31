@@ -29,6 +29,15 @@
       name = "tdarr";
       port = 8265;
     })
+    (mealie {exportDir = "/mnt/d/documents/recipes/mealie-exports";})
+    (tailscale-serve {
+      name = "mealie";
+      port = 9000;
+    })
+    (clamav-scan {
+      scanDirs = ["/mnt/d"];
+      excludeDirs = ["/mnt/d/.snapshots"]; # Copies of the same files
+    })
     (samba {
       user = "jordan";
       shares = {
