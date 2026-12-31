@@ -10,7 +10,9 @@
     nixos = {config, ...}: {
       services.samba = {
         enable = true;
-        openFirewall = true;
+        # Guests need no password, so only the tailnet gets in: its interface is trusted
+        openFirewall = false;
+        nmbd.enable = false; # Announces the server on the local network
 
         settings =
           {
@@ -79,32 +81,6 @@
       # Without their drive the shares would be empty, and take new files on the wrong disk
       systemd.services.samba-smbd.unitConfig.RequiresMountsFor =
         map (share: share.path) (builtins.attrValues shares);
-
-      services.avahi = {
-        enable = true;
-        nssmdns4 = true;
-        publish = {
-          enable = true;
-          addresses = true;
-          domain = true;
-          hinfo = true;
-          userServices = true;
-          workstation = true;
-        };
-        extraServiceFiles = {
-          smb = ''
-            <?xml version="1.0" standalone='no'?>
-            <!DOCTYPE service-group SYSTEM "avahi-service.dtd">
-            <service-group>
-              <name replace-wildcards="yes">%h</name>
-              <service>
-                <type>_smb._tcp</type>
-                <port>445</port>
-              </service>
-            </service-group>
-          '';
-        };
-      };
     };
   };
 }
