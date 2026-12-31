@@ -22,14 +22,17 @@
           until ${pkgs.tailscale}/bin/tailscale status >/dev/null 2>&1; do
             sleep 2
           done
-          ${pkgs.tailscale}/bin/tailscale funnel --bg ${
+          # Tailscale rejects changes made at the same time
+          ${pkgs.util-linux}/bin/flock /run/tailscale-serve.lock \
+            ${pkgs.tailscale}/bin/tailscale funnel --bg ${
             if httpsPort != null
             then "--https=${toString httpsPort} "
             else ""
           }${toString port}
         '';
         preStop = ''
-          ${pkgs.tailscale}/bin/tailscale funnel --https=${toString (
+          ${pkgs.util-linux}/bin/flock /run/tailscale-serve.lock \
+            ${pkgs.tailscale}/bin/tailscale funnel --https=${toString (
             if httpsPort != null
             then httpsPort
             else 443
