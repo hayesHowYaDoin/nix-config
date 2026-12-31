@@ -1,22 +1,9 @@
-{hayes, ...}: {
+{
   hayes.calibre = {
     libraryPath,
     port ? 8083,
-    tailscalePort ? null,
     ...
   }: {
-    includes =
-      [
-        (hayes.tailscale-funnel {
-          name = "calibre";
-          inherit port;
-          httpsPort =
-            if tailscalePort != null
-            then tailscalePort
-            else 8443;
-        })
-      ];
-
     nixos = {pkgs, ...}: {
       services.calibre-web = {
         enable = true;
@@ -29,11 +16,11 @@
         };
       };
 
+      systemd.services.calibre-web.unitConfig.RequiresMountsFor = [libraryPath];
+
       environment.systemPackages = [pkgs.calibre];
 
       users.groups.users.members = ["calibre-web"];
-
-      networking.firewall.allowedTCPPorts = [port];
     };
   };
 }
