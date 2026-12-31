@@ -12,6 +12,12 @@
     (jellyfin {mediaDir = "/mnt/d/media";})
     (audiobookshelf {mediaDir = "/mnt/d/media/audiobooks";})
     (calibre {libraryPath = "/mnt/d/media/books";})
+    podman
+    romm
+    (tailscale-serve {
+      name = "romm";
+      port = 9002;
+    })
     (samba {
       user = "jordan";
       shares = {

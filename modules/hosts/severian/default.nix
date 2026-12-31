@@ -12,5 +12,6 @@
     den.batteries.hostname
     hayes.i18n
     hayes.sleepless
+    hayes.sops
   ];
 }
