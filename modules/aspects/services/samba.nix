@@ -76,6 +76,10 @@
             shares);
       };
 
+      # Without their drive the shares would be empty, and take new files on the wrong disk
+      systemd.services.samba-smbd.unitConfig.RequiresMountsFor =
+        map (share: share.path) (builtins.attrValues shares);
+
       services.avahi = {
         enable = true;
         nssmdns4 = true;
