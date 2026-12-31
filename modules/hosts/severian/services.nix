@@ -6,8 +6,10 @@
       port = 8222;
     })
     (immich {mediaLocation = "/mnt/d/media/pictures";})
-    # TODO: its public link (tailscale-funnel, port 8096) returns with the severian name
+    # TODO: public links return with the severian name, as tailscale-funnel:
+    # jellyfin (port 8096) and audiobookshelf (port 13378, httpsPort 10000)
     (jellyfin {mediaDir = "/mnt/d/media";})
+    (audiobookshelf {mediaDir = "/mnt/d/media/audiobooks";})
     (samba {
       user = "jordan";
       shares = {
