@@ -3,7 +3,7 @@
     dataDir ? "/var/lib/vaultwarden",
     port ? 8222,
     domain ? null,
-    signupsAllowed ? true,
+    signupsAllowed ? false,
     ...
   }: {
     includes = [
@@ -21,18 +21,18 @@
           DOMAIN =
             if domain != null
             then domain
-            else "https://${config.networking.hostName}.zeedonk-eagle.ts.net";
-          ROCKET_ADDRESS = "127.0.0.1";
+            else "https://${config.networking.hostName}.zeedonk-eagle.ts.net:${toString port}";
+          ROCKET_ADDRESS = "127.0.0.1"; # Only reachable through Tailscale Serve
           ROCKET_PORT = port;
           SIGNUPS_ALLOWED = signupsAllowed;
         };
       };
 
-      systemd.services.vaultwarden.serviceConfig = {
-        ReadWritePaths = [dataDir];
+      systemd.services.vaultwarden = {
+        # Without its drive it would start with an empty vault
+        unitConfig.RequiresMountsFor = [dataDir];
+        serviceConfig.ReadWritePaths = [dataDir];
       };
-
-      networking.firewall.allowedTCPPorts = [port];
     };
   };
 }
