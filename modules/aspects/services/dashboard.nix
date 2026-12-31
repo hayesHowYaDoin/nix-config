@@ -1,7 +1,7 @@
 {
   hayes.dashboard = {
     # attrset: category name -> list of service entries
-    # each service: { name; port; icon ? "..."; description ? "..."; scheme ? "http"; useTailnet ? false; externalPort ? null; }
+    # each service: { name; port; icon ? "..."; description ? "..."; scheme ? "http"; host ? this machine; useTailnet ? false; externalPort ? null; }
     services ? {},
     tailnetDomain ? null,
     port ? 3000,
@@ -22,9 +22,8 @@
     ...
   }: {
     nixos = {config, ...}: let
-      host = config.networking.hostName;
-
       mkHref = service: let
+        host = service.host or config.networking.hostName;
         scheme = service.scheme or "http";
         useTailnet = service.useTailnet or false;
         p = service.externalPort or service.port;
