@@ -3,7 +3,7 @@
 
 keys:
   - &severian  age1td5qpq9pafpwwu9dlm73ryn7n7pqgddxj2fdu8c6q4ku2v4vee0q3expkm
-  - &mort age1zjkuq2a5399xggvynxy7q8nuexw34hxl04ypephqd00ndexnrcnqkkgfpg
+  - &mort age10gqygt9prpg8de5830tmm3a4ugvx5t7mh6vywuxpp4t9tkudn4rsn9lqjh
   - &blackbart age1nfx3mxvtvvfqmdp0ytt26f5550pxk4aspjk7k0yr22vgs3r9ju6skg6zwk
 creation_rules:
   - path_regex: secrets/secrets\.yaml$

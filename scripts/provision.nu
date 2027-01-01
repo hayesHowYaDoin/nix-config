@@ -5,7 +5,7 @@
 def main [
     device: string  # Target device (e.g., /dev/sda)
     --hostname: string  # Hostname for this device (e.g., mort-001). If omitted, uses serial at boot.
-    --age-key: string = "~/.config/sops/age/keys.txt"  # Path to age key file
+    --age-key: string = "~/.config/sops/age/mort.txt"  # Path to mort's own age key file
 ] {
     let age_key_path = ($age_key | path expand)
 
