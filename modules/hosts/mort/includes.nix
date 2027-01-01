@@ -3,6 +3,7 @@
     sops
     (nix-gc {})
     network-manager
+    remote-deploy
     tailscale
     tailscale-ssh
     tailscale-exit-node
