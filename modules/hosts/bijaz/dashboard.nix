@@ -7,7 +7,7 @@ in {
 
       services = {
         Media =
-          on "sevarian" [
+          on "severian" [
             {
               name = "Audiobookshelf";
               port = 13378;
@@ -77,7 +77,7 @@ in {
               description = "Torrent client";
             }
           ]
-          ++ on "sevarian" [
+          ++ on "severian" [
             {
               name = "Tdarr";
               port = 8265;
@@ -97,7 +97,7 @@ in {
               description = "Uptime monitoring & status";
             }
           ]
-          ++ on "sevarian" [
+          ++ on "severian" [
             {
               name = "Vaultwarden";
               port = 8222;
@@ -109,7 +109,7 @@ in {
           ];
 
         Home =
-          on "sevarian" [
+          on "severian" [
             {
               name = "Mealie";
               port = 9000;

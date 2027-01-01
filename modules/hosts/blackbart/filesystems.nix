@@ -13,12 +13,12 @@
       options = ["fmask=0077" "dmask=0077"];
     };
 
-    # Sevarian's media share over the tailnet. Automount so we don't block
-    # boot if sevarian is briefly unreachable; mounts on first access,
+    # Severian's media share over the tailnet. Automount so we don't block
+    # boot if severian is briefly unreachable; mounts on first access,
     # unmounts after idle. noexec/nosuid/nodev so a slipped-through binary
     # can't be run from the share even if the scanner missed it.
     fileSystems."/mnt/media" = {
-      device = "//sevarian/media";
+      device = "//severian/media";
       fsType = "cifs";
       options = [
         "guest"
