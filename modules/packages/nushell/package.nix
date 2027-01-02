@@ -8,6 +8,15 @@
     inherit (self.lib) wrapShell;
     themeFile = config.shell.oh-my-posh.themeFiles.nushell;
 
+    # Made here and not when nu starts, because oh-my-posh runs nu to install its
+    # script. That nu would be this one, which would run oh-my-posh again, forever.
+    initScripts = pkgs.runCommand "nushell-init-scripts" {} ''
+      export HOME=$TMPDIR
+      mkdir -p $out
+      ${pkgs.zoxide}/bin/zoxide init --cmd cd nushell > $out/zoxide.nu
+      ${pkgs.oh-my-posh}/bin/oh-my-posh init nu --config ${themeFile} --print > $out/oh-my-posh.nu
+    '';
+
     configFile = pkgs.writeText "config.nu" ''
       $env.config = {
         show_banner: false
@@ -46,15 +55,12 @@
         }
       }
 
-      source ($nu.data-dir | path join 'zoxide.nu')
-      source ($nu.data-dir | path join 'oh-my-posh.nu')
+      source ${initScripts}/zoxide.nu
+      source ${initScripts}/oh-my-posh.nu
+      $env.POSH_SESSION_ID = (random uuid) # The script has the one from its build
     '';
 
     envFile = pkgs.writeText "env.nu" ''
-      mkdir ($nu.data-dir)
-      ${pkgs.zoxide}/bin/zoxide init --cmd cd nushell | save -f ($nu.data-dir | path join 'zoxide.nu')
-      ${pkgs.oh-my-posh}/bin/oh-my-posh init nu --config ${themeFile} | save -f ($nu.data-dir | path join 'oh-my-posh.nu')
-
       $env.ENV_CONVERSIONS = {
         "PATH": {
           from_string: { |s| $s | split row (char esep) | path expand --no-symlink }
