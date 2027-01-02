@@ -37,12 +37,26 @@ DesktopNames=Steam
     '').overrideAttrs (_: {
       passthru.providedSessions = ["steam-big-picture"];
     });
+    hookshot-stream = pkgs.writeShellScript "hookshot-stream" ''
+      # Steam's own libraries can break Moonlight
+      unset LD_LIBRARY_PATH LD_PRELOAD
+      exec ${lib.getExe pkgs.moonlight-qt} stream severian Hookshot --quit-after
+    '';
   in {
     services.xserver.enable = true;
     # The Wayland greeter can still hold the GPU when the X11 session starts,
     # which kills the login ("Failed to acquire modesetting permission")
     services.displayManager.sddm.wayland.enable = lib.mkForce false;
     services.displayManager.sessionPackages = [steam-bigpicture-session];
+
+    environment.systemPackages = [
+      (pkgs.makeDesktopItem {
+        name = "hookshot-stream";
+        desktopName = "Hookshot";
+        exec = "${hookshot-stream}";
+        categories = ["Game"];
+      })
+    ];
 
     # Prefer the TV over the motherboard's optical output, which otherwise wins
     services.pipewire.wireplumber.extraConfig."51-prefer-hdmi"."monitor.alsa.rules" = [
