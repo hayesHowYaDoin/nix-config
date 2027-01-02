@@ -1,7 +1,7 @@
 {
   # qBittorrent keeps its own settings, so set these in its web page:
-  #   Downloads > Default Save Path: downloadsDir
-  #   Downloads > Keep incomplete torrents in: incompleteDir
+  #   Downloads > Default Save Path: downloadsDir/complete
+  #   Downloads > Keep incomplete torrents in: downloadsDir/incomplete
   #   Advanced > Network interface: the VPN, if there is one
   # On a new install, the password is in: journalctl -u qbittorrent
   hayes.qbittorrent = {
@@ -9,16 +9,11 @@
     user ? "qbittorrent",
     dataDir ? "/var/lib/qbittorrent",
     port ? 8080,
-    incompleteDir ? null,
     ...
   }: {
     name = "qbittorrent-svc/${user}";
 
-    nixos = {
-      pkgs,
-      lib,
-      ...
-    }: {
+    nixos = {pkgs, ...}: {
       environment.systemPackages = [pkgs.qbittorrent-nox];
 
       networking.firewall.allowedTCPPorts = [port];
@@ -67,7 +62,8 @@
           SystemCallFilter = ["@system-service" "~@privileged" "~@resources"];
           CapabilityBoundingSet = [];
           AmbientCapabilities = [];
-          ReadWritePaths = [dataDir downloadsDir] ++ lib.optional (incompleteDir != null) incompleteDir;
+          # Listing the subfolders separately would turn moves between them into copies
+          ReadWritePaths = [dataDir downloadsDir];
           UMask = "0077";
         };
       };
@@ -75,9 +71,11 @@
       # Only sets the owner of the folders, never of what's inside. Scanned files
       # are hardlinked into staging, so changing their group here would lock
       # Sonarr and Radarr out of them.
-      systemd.tmpfiles.rules =
-        ["d ${downloadsDir} 0700 ${user} ${user} -"]
-        ++ lib.optional (incompleteDir != null) "d ${incompleteDir} 0700 ${user} ${user} -";
+      systemd.tmpfiles.rules = [
+        "d ${downloadsDir} 0700 ${user} ${user} -"
+        "d ${downloadsDir}/incomplete 0700 ${user} ${user} -"
+        "d ${downloadsDir}/complete 0700 ${user} ${user} -"
+      ];
     };
   };
 }

@@ -44,7 +44,7 @@
     #
     # Directory structure:
     #   /var/lib/media-pipeline/
-    #   ├── downloads/   (qbittorrent, private)
+    #   ├── downloads/   (qbittorrent, private: incomplete/ and complete/)
     #   ├── staging/     (torrent-scan:media, readable by sonarr/radarr)
     #   └── quarantine/  (root:root, isolated)
     fileSystems."/var/lib/media-pipeline" = {

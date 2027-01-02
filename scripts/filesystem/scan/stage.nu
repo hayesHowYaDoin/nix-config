@@ -27,7 +27,7 @@ def unlink-staging [staging: path, rel: path] {
 }
 
 def main [
-  --downloads: path = /var/lib/media-pipeline/downloads
+  --downloads: path = /var/lib/media-pipeline/downloads/complete
   --staging: path = /var/lib/media-pipeline/staging
   --quarantine: path = /var/lib/media-pipeline/quarantine
   --state-file: path = /var/lib/media-pipeline/state.txt

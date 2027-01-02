@@ -1,6 +1,6 @@
 {hayes, ...}: {
   hayes.torrent-scan = {
-    downloads ? "/var/lib/media-pipeline/downloads",
+    downloads ? "/var/lib/media-pipeline/downloads/complete",
     staging ? "/var/lib/media-pipeline/staging",
     quarantine ? "/var/lib/media-pipeline/quarantine",
     stateFile ? "/var/lib/media-pipeline/state.txt",
@@ -23,10 +23,10 @@
       sops.secrets.ntfy_torrent_scan_url = {};
 
       # Media pipeline directory structure (qbittorrent.nix makes the first two):
-      #   incomplete/  - qbittorrent only (0700), in-progress downloads
-      #   downloads/   - qbittorrent only (0700), untrusted content
-      #   staging/     - media group readable (0750), scanned content
-      #   quarantine/  - root only (0700), malicious content
+      #   downloads/incomplete/  - qbittorrent only (0700), in-progress downloads
+      #   downloads/complete/    - qbittorrent only (0700), untrusted content
+      #   staging/               - media group readable (0750), scanned content
+      #   quarantine/            - root only (0700), malicious content
       systemd.tmpfiles.rules = [
         "d /var/lib/media-pipeline 0755 root root -"
         "d ${staging} 0750 root media -"

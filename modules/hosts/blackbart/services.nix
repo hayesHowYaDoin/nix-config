@@ -1,9 +1,6 @@
 {hayes, ...}: {
   den.aspects.blackbart.includes = with hayes; [
-    (qbittorrent {
-      downloadsDir = "/var/lib/media-pipeline/downloads";
-      incompleteDir = "/var/lib/media-pipeline/incomplete";
-    })
+    (qbittorrent {downloadsDir = "/var/lib/media-pipeline/downloads";})
     (prowlarr {})
     radarr
     sonarr
