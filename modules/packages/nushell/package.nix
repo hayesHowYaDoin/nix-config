@@ -1,15 +1,17 @@
 {self, ...}: {
   perSystem = {
-    config,
     pkgs,
     system,
     ...
   }: let
-    inherit (self.lib) wrapShell;
-    themeFile = config.shell.oh-my-posh.themeFiles.nushell;
+    inherit (self.lib) mkPromptTheme wrapShell;
+    themeFile = pkgs.writeText "nushell-omp-theme.json" (mkPromptTheme {
+      theme = "pristine";
+      colors = "cool";
+      sigil = "✪";
+    });
 
-    # Made here and not when nu starts, because oh-my-posh runs nu to install its
-    # script. That nu would be this one, which would run oh-my-posh again, forever.
+    # Avoids infinite recursion
     initScripts = pkgs.runCommand "nushell-init-scripts" {} ''
       export HOME=$TMPDIR
       mkdir -p $out
@@ -87,12 +89,6 @@
       ln -s ${envFile} $out/env.nu
     '';
   in {
-    shell.oh-my-posh.themes.nushell = {
-      theme = "pristine";
-      colors = "cool";
-      sigil = "✪";
-    };
-
     packages.nushell = wrapShell {
       inherit pkgs;
       package = pkgs.nushell;

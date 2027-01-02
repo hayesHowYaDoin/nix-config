@@ -8,6 +8,7 @@
     provides.jordan = {
       includes = with hayes; [
         blasphemy
+        (stylix {scheme = "catppuccin-mocha";})
         fingerprint
         (hyprland-monitors {
           monitors = [

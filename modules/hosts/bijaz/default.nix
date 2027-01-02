@@ -5,4 +5,6 @@
     i18n
     (nix-gc {})
   ];
+
+  den.aspects.bijaz.provides.jordan.includes = [(hayes.stylix {scheme = "everforest-dark-hard";})];
 }

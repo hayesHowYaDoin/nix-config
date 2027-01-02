@@ -6,4 +6,6 @@
     i18n
     (nix-gc {})
   ];
+
+  den.aspects.blackbart.provides.jordan.includes = [(hayes.stylix {scheme = "atelier-cave";})];
 }

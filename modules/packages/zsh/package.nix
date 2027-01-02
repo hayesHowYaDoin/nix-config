@@ -1,12 +1,26 @@
-{self, ...}: {
+{
+  hayes,
+  self,
+  ...
+}: let
+  prompt = {
+    theme = "pristine";
+    colors = "primaries";
+    sigil = "★ ";
+  };
+in {
+  hayes.zsh = {
+    includes = [hayes.oh-my-posh];
+    homeManager.shell.oh-my-posh.themes.zsh = prompt;
+  };
+
   perSystem = {
-    config,
     pkgs,
     system,
     ...
   }: let
-    inherit (self.lib) wrapShell;
-    themeFile = config.shell.oh-my-posh.themeFiles.zsh;
+    inherit (self.lib) mkPromptTheme wrapShell;
+    themeFile = pkgs.writeText "zsh-omp-theme.json" (mkPromptTheme prompt);
 
     zshrc = pkgs.writeText "zshrc" ''
       # Add zsh-completions to fpath (before compinit)
@@ -32,7 +46,10 @@
       eval "$(fzf --zsh)"
       eval "$(zoxide init --cmd cd zsh)"
       eval "$(direnv hook zsh)"
-      eval "$(oh-my-posh init zsh --config ${themeFile})"
+      omp_theme="''${XDG_CONFIG_HOME:-$HOME/.config}/oh-my-posh/zsh.json"
+      [[ -r $omp_theme ]] || omp_theme=${themeFile}
+      eval "$(oh-my-posh init zsh --config $omp_theme)"
+      unset omp_theme
 
       # Aliases
       alias os="sudo nixos-rebuild switch --flake"
@@ -55,12 +72,6 @@
       ln -s ${zshrc} $out/.zshrc
     '';
   in {
-    shell.oh-my-posh.themes.zsh = {
-      theme = "pristine";
-      colors = "primaries";
-      sigil = "★ ";
-    };
-
     packages.zsh = wrapShell {
       inherit pkgs;
       package = pkgs.zsh;

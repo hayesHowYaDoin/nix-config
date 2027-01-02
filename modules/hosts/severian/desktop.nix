@@ -11,6 +11,7 @@
     provides.jordan = {
       includes = with hayes; [
         blasphemy
+        (stylix {scheme = "gruvbox-dark-medium";})
         (hyprland-monitors {})
       ];
 

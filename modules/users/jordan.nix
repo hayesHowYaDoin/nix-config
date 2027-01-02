@@ -10,6 +10,7 @@
       den.batteries.primary-user
       hayes.git
       hayes.yazi
+      hayes.zsh
     ];
 
     provides.to-hosts.nixos = {pkgs, ...}: {

@@ -9,4 +9,6 @@
     tailscale-exit-node
     ip-forwarding
   ];
+
+  den.aspects.mort.provides.jordan.includes = [(hayes.stylix {scheme = "kanagawa";})];
 }

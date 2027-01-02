@@ -22,9 +22,7 @@
     blasphemy-appearance
     blasphemy-animations
     blasphemy-quickshell
-    (stylix {
-      wallpaper = root + "/assets/wallpapers/frog.webp";
-    })
+    blasphemy-stylix
 
     (ghostty {
       opacity = 0.8;
