@@ -9,7 +9,7 @@
       hostName = "severian";
       hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINhwnOoTz+TEkMR1BR05mdJ1bhcdVVolOvW1DpZpyhA9";
       systems = ["x86_64-linux" "aarch64-linux"];
-      maxJobs = 4;
+      maxJobs = 8;
     })
     tailscale
     tailscale-ssh
