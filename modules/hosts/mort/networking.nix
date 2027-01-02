@@ -13,7 +13,7 @@
           autoconnect = true;
         };
         wifi = {
-          ssid = "A Wi-Fi Actually Like";
+          ssid = "AWifiActuallyLike";
           mode = "infrastructure";
         };
         wifi-security = {
