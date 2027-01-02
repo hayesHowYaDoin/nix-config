@@ -27,7 +27,10 @@
     packages.colmena = colmena;
 
     devShells.default = pkgs.mkShell {
-      packages = [colmena];
+      packages = [
+        colmena
+        pkgs.sops
+      ];
     };
   };
 }
