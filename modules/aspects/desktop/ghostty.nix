@@ -58,6 +58,12 @@
           };
       };
 
+      programs.ssh = {
+        enable = true;
+        enableDefaultConfig = false;
+        settings."*".SetEnv.TERM = "xterm-256color";
+      };
+
       xdg.desktopEntries.ghostty = lib.mkIf nixGL {
         name = "Ghostty";
         genericName = "Terminal";
